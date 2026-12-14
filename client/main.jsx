@@ -166,6 +166,15 @@ const watching = { current: null };
 function Game() {
   const [phase, setPhase] = useState(resumeName === null ? 'landing' : 'boot');
   const [name, setName] = useState(resumeName ?? saved?.player?.name ?? '');
+  const [leaving, setLeaving] = useState(false);
+
+  // 새로고침으로 나가는 길(처음부터, 시스템 종료)은 먼저 화면을 까맣게 덮고
+  // 한 프레임 그린 뒤에 떠난다. 안 그러면 새로고침 전까지 남은 화면이 반응 없이
+  // 멈춰 보이거나, 지운 세이브의 바탕화면이 한 번 번쩍인다. (#35)
+  const leave = (go) => {
+    setLeaving(true);
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  };
 
   // tick이 둘이면 말풍선이 두 번 도착한다. 정리를 붙여 이중 마운트에도
   // 하나만 남게 한다. beginSession은 플래그가 있어 두 번 돌지 않는다.
@@ -184,7 +193,9 @@ function Game() {
 
   // 지울 것이 없으면 곧장 시작하고, 있으면 지우고 부팅부터 다시 시작한다.
   // 확인은 Landing이 받는다. 여기까지 왔으면 이미 두 번 누른 것이다.
-  const startNew = () => (hasSave ? restart(name) : enter());
+  const startNew = () => (hasSave ? leave(() => restart(name)) : enter());
+
+  if (leaving) return <div className="cover" />;
 
   if (phase === 'landing') {
     return (
@@ -215,7 +226,7 @@ function Game() {
         watching={watching}
         savedScreen={saved?.screen}
         screenRef={screenRef}
-        onQuit={quit}
+        onQuit={() => leave(quit)}
       />
     </DialogHost>
   );

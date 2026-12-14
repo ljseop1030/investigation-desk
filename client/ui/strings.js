@@ -23,8 +23,14 @@ export default {
   },
 
   landing: {
+    // 제목 글꼴은 이 글자들만 받아온다(style.css의 text=). 제목을 바꾸면 거기도 고친다.
+    title: 'Case by Case',
     continue: '이어서',
     about: '게임 정보',
+    records: '게임 기록',
+    switchProfile: '프로필 변경',
+    needName: '이름을 입력하면 시작할 수 있습니다.',
+    credit: '© [스튜디오 이름]',
     noSave: '저장된 작업 없음',
     namePlaceholder: '사용자 이름',
     loading: '이전 작업 상태를 불러오는 중…',
