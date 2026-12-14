@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { RECORD } from '../../core/view.js';
+// 짧은 사유를 core가 받지 않는다. 받지 않는다는 사실은 화면이 말해준다.
+import { MIN_REASON } from '../../core/rules/records.js';
 import S from './strings.js';
+import { fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
 
 // 미등록은 점 하나, 제한열람은 자물쇠. 이모지 대신 글자로 둔다.
@@ -23,15 +26,23 @@ export function RecordsDb() {
 
   const [sel, setSel] = useState(records[0]?.id);
   const [why, setWhy] = useState('');
+  const [tooShort, setTooShort] = useState(false);
 
   const doc = records.find((r) => r.id === sel) ?? records[0];
   const st = doc ? recordStates[doc.id] : null;
   const cats = [...new Set(records.map((r) => r.category))];
 
+  // 짧으면 아무 반응이 없어서 거절인지 버튼 고장인지 알 수 없었다. (#26-10)
   const request = () => {
-    if (why.trim().length < 5) return;
-    actions.requestRecord(doc.id, why);
+    const reason = why.trim();
+    if (reason.length < MIN_REASON) return setTooShort(true);
+    actions.requestRecord(doc.id, reason);
     setWhy('');
+  };
+  const pick = (id) => {
+    setSel(id);
+    setWhy('');
+    setTooShort(false);
   };
 
   return (
@@ -47,10 +58,8 @@ export function RecordsDb() {
               .map((r) => (
                 <button
                   key={r.id}
-                  onClick={() => {
-                    setSel(r.id);
-                    setWhy('');
-                  }}
+                  type="button"
+                  onClick={() => pick(r.id)}
                   className={
                     'list-item' +
                     (sel === r.id ? ' is-sel' : '') +
@@ -82,15 +91,26 @@ export function RecordsDb() {
             <div className="gate-box">
               <div className="gate-reason">{doc.reason}</div>
               <textarea
-                className="field"
-                style={{ height: 56, resize: 'none' }}
+                className={`field gate-input${tooShort ? ' is-bad' : ''}`}
                 value={why}
-                onChange={(e) => setWhy(e.target.value)}
+                aria-label={T.reasonPlaceholder}
+                aria-invalid={tooShort}
+                onChange={(e) => {
+                  setWhy(e.target.value);
+                  if (tooShort && e.target.value.trim().length >= MIN_REASON) setTooShort(false);
+                }}
                 placeholder={T.reasonPlaceholder}
               />
-              <button className="btn btn-default" style={{ marginTop: 8 }} onClick={request}>
-                {T.requestButton}
-              </button>
+              <div className="gate-foot">
+                <button type="button" className="btn btn-default" onClick={request}>
+                  {T.requestButton}
+                </button>
+                {tooShort && (
+                  <span className="gate-err" role="alert">
+                    {fmt(T.reasonTooShort, { n: MIN_REASON })}
+                  </span>
+                )}
+              </div>
               <div className="gate-note">{T.logged}</div>
             </div>
           )}

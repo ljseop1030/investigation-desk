@@ -100,6 +100,7 @@ export default {
     listTitle: '배정된 양식',
     backToList: '← 양식 목록',
     requestedBy: '요청 {who}',
+    emptyConfirm: '{total}칸 중 {n}칸이 비어 있습니다.\n빈 칸은 반려 사유가 됩니다. 그대로 제출하시겠습니까?',
   },
 
   messenger: {

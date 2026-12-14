@@ -3,6 +3,8 @@ import S from './strings.js';
 import { fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
 
+// 화면에 「5회 실패 시 잠김」이라고 쓰는 숫자. 실제로 잠그지는 않는다(잠기면
+// 게임이 막힌다). 그래서 세는 것도 여기서 멈춘다. 6/5회처럼 거짓말이 드러나지 않게.
 const MAX_TRIES = 5;
 
 // 대조는 actions.authenticate가 한다. 여기는 입력받아 넘기고 결과만 보여준다.
@@ -17,12 +19,13 @@ export function LoginGate({ app, onSubmit }) {
 
   const go = () => {
     if (onSubmit(u.trim(), p)) return;
-    const n = tries + 1;
+    const n = Math.min(tries + 1, MAX_TRIES);
     setTries(n);
     setErr(n >= 3 ? fmt(S.login.failedCount, { n, max: MAX_TRIES }) : S.login.failed);
   };
 
-  const onEnter = (e) => e.key === 'Enter' && go();
+  // 한글 조합 중의 Enter는 글자를 확정하는 키다.
+  const onEnter = (e) => e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && go();
 
   return (
     <div className="login">
@@ -37,14 +40,17 @@ export function LoginGate({ app, onSubmit }) {
 
           <input
             className="field"
+            aria-label={S.login.idPlaceholder}
+            autoComplete="off"
             value={u}
             onChange={(e) => setU(e.target.value)}
             onKeyDown={onEnter}
             placeholder={S.login.idPlaceholder}
           />
           <input
-            className="field"
-            style={{ marginTop: 6 }}
+            className="field login-pw"
+            aria-label={S.login.pwPlaceholder}
+            autoComplete="off"
             type="password"
             value={p}
             onChange={(e) => setP(e.target.value)}
@@ -54,7 +60,7 @@ export function LoginGate({ app, onSubmit }) {
 
           {err && <div className="login-err">{err}</div>}
 
-          <button className="btn btn-default btn-wide" style={{ marginTop: 12 }} onClick={go}>
+          <button type="button" className="btn btn-default btn-wide login-go" onClick={go}>
             {S.common.login}
           </button>
 

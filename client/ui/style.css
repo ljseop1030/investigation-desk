@@ -18,6 +18,8 @@
      부속  11px / 400 / --ink-soft */
 
 :root {
+  /* 단말 화면은 늘 밝은 윈도우 2000이다. 브라우저가 어두운 모드여도 입력칸 기본색을 따라가지 않게. */
+  color-scheme: light;
   --font-ui: 'Nanum Gothic', sans-serif;
   --font-mono: 'Nanum Gothic Coding', monospace;
   --font-title: 'Big Shoulders Stencil Display', 'Big Shoulders Stencil', var(--font-ui);
@@ -144,6 +146,8 @@ pre { margin: 0; }
 /* 기본 버튼은 검정 한 겹을 더 두른다. 엔터를 누르면 이게 눌린다는 표시. */
 .btn-default { outline: 1px solid var(--ink); outline-offset: 0; }
 .btn-wide { width: 100%; }
+.login-pw { margin-top: 6px; }
+.login-go { margin-top: 12px; }
 
 .link {
   background: none;
@@ -169,6 +173,7 @@ pre { margin: 0; }
   outline: none;
 }
 .field:disabled { background: var(--face); color: var(--ink-soft); }
+.field.is-bad { border-top-color: var(--alert); border-left-color: var(--alert); box-shadow: inset 1px 1px 0 var(--alert); }
 
 /* ---------- 대화상자 ---------- */
 
@@ -609,6 +614,7 @@ pre { margin: 0; }
   resize: none;
   overflow: hidden;
   line-height: 16px;
+  font-family: inherit;
 }
 .field-input.is-bad { border-color: var(--alert); box-shadow: inset 1px 1px 0 var(--alert); }
 .form-submit { margin-top: 8px; }
