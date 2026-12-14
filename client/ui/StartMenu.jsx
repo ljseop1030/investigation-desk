@@ -39,18 +39,18 @@ export function StartMenu({ onRestart, onQuit }) {
 
       <div className="start-wrap" ref={box}>
         {open && (
-          <div className="start-menu" role="menu">
-            <button className="start-item px" disabled>
+          <div className="start-menu raised" role="menu">
+            <button className="start-item" disabled>
               {S.common.settings}
             </button>
             <button
-              className={`start-item px${armed === 'restart' ? ' is-armed' : ''}`}
+              className={`start-item${armed === 'restart' ? ' is-armed' : ''}`}
               onClick={arm('restart', onRestart)}
             >
               {S.common.newGame}
             </button>
             <button
-              className={`start-item px${armed === 'quit' ? ' is-armed' : ''}`}
+              className={`start-item${armed === 'quit' ? ' is-armed' : ''}`}
               onClick={arm('quit', onQuit)}
             >
               {S.common.quit}
@@ -68,7 +68,7 @@ export function StartMenu({ onRestart, onQuit }) {
         )}
 
         <button
-          className={`tb-item tb-start px${open ? ' is-active' : ''}`}
+          className={`tb-item tb-start${open ? ' is-active' : ''}`}
           onClick={() => (open ? close() : setOpen(true))}
           aria-expanded={open}
         >

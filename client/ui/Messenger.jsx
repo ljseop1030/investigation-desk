@@ -71,7 +71,7 @@ export function Messenger({ chatRequest, watching }) {
   return (
     <div className="split">
       <div className="msg-roster">
-        <div className="msg-roster-head px">{content.TEAM}</div>
+        <div className="msg-roster-head">{content.TEAM}</div>
 
         {roster.map((c) => {
           const n = unread(c.id);

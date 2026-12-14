@@ -12,7 +12,7 @@ export function DeviceNotice({ notice, onClose }) {
         <div className="doc-title">{notice.title}</div>
         <div className="doc-meta">{notice.from}</div>
 
-        <p style={{ margin: '0 0 12px' }}>{notice.lead}</p>
+        <p className="notice-lead">{notice.lead}</p>
 
         <ol className="notice-list">
           {notice.items.map((t, i) => (
@@ -30,7 +30,7 @@ export function DeviceNotice({ notice, onClose }) {
         </label>
         <button
           className="btn btn-default"
-          style={{ marginLeft: 'auto' }}
+          type="button"
           onClick={() => {
             if (skip) notify({ kind: 'sys', text: notice.alwaysShown });
             onClose();

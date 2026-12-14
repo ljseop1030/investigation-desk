@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
-import { iconFor } from './icons.jsx';
+import { Icon } from './icons.jsx';
+import { frameOf } from './screen.js';
 import { Window } from './Window.jsx';
 import { PostIt } from './PostIt.jsx';
 import { DesktopIcon } from './DesktopIcon.jsx';
 import { Taskbar } from './Taskbar.jsx';
 
-// 창 안에 무엇을 그릴지는 renderApp이 정한다. Desktop은 배치만 안다.
-export function Desktop({ apps, icons, status, screen: sc, renderApp, onRestart, onQuit }) {
+// 창 안에 무엇을 그릴지는 renderApp이, 창틀에 무엇을 달지는 chromeOf가 정한다.
+// Desktop은 배치만 안다.
+export function Desktop({ apps, icons, status, screen: sc, renderApp, chromeOf, onRestart, onQuit }) {
   const { content } = useGame();
   const [selIcon, setSelIcon] = useState(null);
   const shown = icons ?? apps;
   const st = content.terminal.desktopStatus;
 
   return (
-    <div className="desk on-dark">
+    <div className="desk">
       <div
         className="desk-layer"
         onMouseDown={(e) => e.target === e.currentTarget && setSelIcon(null)}
@@ -23,7 +25,7 @@ export function Desktop({ apps, icons, status, screen: sc, renderApp, onRestart,
         {shown.map((a) => (
           <DesktopIcon
             key={a.id}
-            app={{ ...a, icon: iconFor(a.id) }}
+            app={{ ...a, icon: <Icon name={a.id} /> }}
             pos={sc.icons[a.id]}
             selected={selIcon === a.id}
             onSelect={() => setSelIcon(a.id)}
@@ -50,20 +52,30 @@ export function Desktop({ apps, icons, status, screen: sc, renderApp, onRestart,
         />
       ))}
 
-      {sc.wins.map((w) => (
-        <Window
-          key={w.id}
-          win={w}
-          focused={sc.top === w.id}
-          onFocus={() => sc.focus(w.id)}
-          onClose={() => sc.close(w.id)}
-          onMin={() => sc.minimize(w.id)}
-          onDrag={(x, y) => sc.move(w.id, x, y)}
-          onResize={(cw, ch) => sc.resize(w.id, cw, ch)}
-        >
-          {renderApp(apps.find((a) => a.id === w.id))}
-        </Window>
-      ))}
+      {sc.wins.map((w) => {
+        const app = apps.find((a) => a.id === w.id);
+        if (!app) return null;
+        const chrome = chromeOf?.(app) ?? {};
+        return (
+          <Window
+            key={w.id}
+            win={w}
+            frame={frameOf(w, sc.view)}
+            focused={sc.top === w.id}
+            icon={chrome.icon}
+            menu={chrome.menu}
+            status={chrome.status}
+            onFocus={() => sc.focus(w.id)}
+            onClose={() => sc.close(w.id)}
+            onMin={chrome.fixed ? null : () => sc.minimize(w.id)}
+            onMax={chrome.fixed ? null : () => sc.toggleMax(w.id)}
+            onDrag={(x, y) => sc.move(w.id, x, y)}
+            onResize={(cw, ch) => sc.resize(w.id, cw, ch)}
+          >
+            {renderApp(app)}
+          </Window>
+        );
+      })}
 
       <Taskbar wins={sc.wins} top={sc.top} onFocus={sc.focus} onRestart={onRestart} onQuit={onQuit} />
     </div>

@@ -16,7 +16,7 @@ export function Polnet() {
       <div className="list-pane">
         {cats.map((cat) => (
           <div key={cat}>
-            <div className="list-group px">{cat}</div>
+            <div className="list-group">{cat}</div>
             {docs
               .filter((d) => d.category === cat)
               .map((d) => (

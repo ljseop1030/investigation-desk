@@ -11,7 +11,7 @@ export function Taskbar({ wins, top, onFocus, onRestart, onQuit }) {
   }, []);
 
   return (
-    <div className="taskbar px">
+    <div className="taskbar">
       <StartMenu onRestart={onRestart} onQuit={onQuit} />
 
       {wins.length === 0 && <span className="tb-hint">{S.desktop.hint}</span>}
@@ -22,14 +22,14 @@ export function Taskbar({ wins, top, onFocus, onRestart, onQuit }) {
           <button
             key={w.id}
             onClick={() => onFocus(w.id)}
-            className={`tb-item px${active ? ' is-active' : ''}${w.min ? ' is-min' : ''}`}
+            className={`tb-item${active ? ' is-active' : ''}${w.min ? ' is-min' : ''}`}
           >
             {w.title}
           </button>
         );
       })}
 
-      <div className="tb-clock px">
+      <div className="tb-clock">
         {String(now.getHours()).padStart(2, '0')}:{String(now.getMinutes()).padStart(2, '0')}
       </div>
     </div>

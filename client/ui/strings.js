@@ -14,6 +14,7 @@ export default {
     submit: '제출',
     resubmit: '다시 제출',
     confirm: '확인',
+    cancel: '취소',
     back: '뒤로',
     login: '로그인',
     newGame: '처음부터',
@@ -50,6 +51,16 @@ export default {
     // 별도 안내를 옆에 붙이면 두 줄이 되고, 타자로 찍히는 맛이 죽는다.
     resetConfirm: '저장된 진행 상황을 모두 지웁니다. 한 번 더 누르면 실행됩니다.',
     quitConfirm: '작업을 저장하고 시작 화면으로 나갑니다. 한 번 더 누르면 실행됩니다.',
+  },
+
+  // 창 단추와 메뉴 막대. 메뉴는 아직 눌림만 있고 아무것도 열지 않는다.
+  window: {
+    minimize: '최소화',
+    maximize: '최대화',
+    restore: '이전 크기로',
+    close: '닫기',
+    menu: ['파일', '편집', '보기', '도움말'],
+    chatMenu: ['대화', '연락처', '보기', '도움말'],
   },
 
   polnet: {

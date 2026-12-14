@@ -37,11 +37,11 @@ export function RecordsDb() {
   return (
     <div className="split">
       <div className="list-pane">
-        <div className="list-head px">{S.db.allRecords}</div>
+        <div className="list-head">{S.db.allRecords}</div>
 
         {cats.map((cat) => (
           <div key={cat}>
-            <div className="list-group px">{cat}</div>
+            <div className="list-group">{cat}</div>
             {records
               .filter((r) => r.category === cat)
               .map((r) => (

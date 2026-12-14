@@ -9,16 +9,17 @@ export function Toast({ onOpenChat }) {
 
   return (
     <div
+      role="status"
       onClick={() => {
         if (!clickable) return;
         onOpenChat(toast.cid);
         dismissToast();
       }}
-      className={`toast px${clickable ? ' is-clickable' : ''}`}
+      className={`toast raised${clickable ? ' is-clickable' : ''}`}
     >
       {toast.kind === 'msg' ? (
         <>
-          <div>{S.toast.messageArrived}</div>
+          <div className="toast-head">{S.toast.messageArrived}</div>
           <div className="toast-who">{toast.who}</div>
         </>
       ) : (
