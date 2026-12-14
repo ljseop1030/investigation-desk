@@ -3,7 +3,7 @@
 
 import { createTiming } from './timing.js';
 
-const CHAIN = [20, 60];        // 이어지는 답장 간격 (초)
+const CHAIN = [12, 30];        // 이어지는 답장 간격 (초)
 const BUBBLE_GAP = [0.7, 2.2]; // 말풍선 사이 (초)
 const LEAD = 6;                // tailGap 앞 '입력 중' 노출 (초)
 const SEND_LAG = 0.3;          // 보내기 직전 찰나 (초)
@@ -33,7 +33,7 @@ export function createChatRules(opts = {}) {
 
       if (replyAt !== null) return { readAt: Math.min(read, replyAt), replyAt };
 
-      const gap = style.burst ? wait(style.burstWait) : wait(pick(style.reply));
+      const gap = wait(pick(style.burst ? style.burstWait : style.reply));
       return { readAt: read, replyAt: read + gap };
     },
 
@@ -48,18 +48,20 @@ export function createChatRules(opts = {}) {
     // now >= at - lead로 판정하므로, 그 구간이 working(응답 대기)이 꺼지는
     // 시점에 이미 시작돼 있어야 '입력 중'이 깜빡이지 않고 이어받는다.
     bubbleTimes(style, texts, now, startedAt = now) {
-      const first = Math.max(
-        now + beat(SEND_LAG),
-        startedAt + wait(pick(style.typing ?? [0, 0]))
-      );
+      const first = Math.max(now + beat(SEND_LAG), startedAt + wait(pick(style.typing)));
+
+      // 한 번만 뽑는다. 벌릴지 말지를 보는 쪽과 실제로 벌리는 쪽이 각각
+      // 뽑으면, 범위로 적힌 tailGap에서 둘의 답이 갈린다.
+      const tail = wait(pick(style.tailGap));
+
       let at = first;
       return texts.map((text, i) => {
-        if (i === 1 && style.tailGap) at += wait(style.tailGap);
+        if (i === 1 && tail) at += tail;
         else if (i) at += beat(pick(BUBBLE_GAP));
 
         let lead = 0;
         if (i === 0) lead = first - startedAt;
-        else if (i === 1 && style.tailGap) lead = wait(LEAD);
+        else if (i === 1 && tail) lead = wait(LEAD);
         return { text, at, lead };
       });
     },

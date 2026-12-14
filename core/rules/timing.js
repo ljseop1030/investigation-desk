@@ -15,7 +15,11 @@
 export function createTiming({ tempo = 1, random = Math.random } = {}) {
   return {
     // 범위에서 하나 뽑는다. [lo, hi] 초.
-    pick: ([lo, hi]) => lo + random() * (hi - lo),
+    //
+    // 숫자 하나로 적힌 값도 받는다. 늘 같아도 되는 자리가 있고(보내기 직전
+    // 찰나), 매번 달라야 하는 자리가 있다(사라졌다 돌아오는 간격). 어느 쪽인지
+    // 고르는 것은 콘텐츠이고, 여기서는 둘 다 받아낸다. 없는 필드는 0이다.
+    pick: (v) => (Array.isArray(v) ? v[0] + random() * (v[1] - v[0]) : v ?? 0),
 
     // 기다림. 배속에 눌린다.
     wait: (sec) => (sec * 1000) / tempo,

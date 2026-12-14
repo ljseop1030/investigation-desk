@@ -75,6 +75,35 @@ test('typing이 없으면 첫 말풍선은 종전대로 바로 온다', () => {
   assert.equal(b[0].at, 1300, 'SEND_LAG만');
 });
 
+/* ---------- 숫자 하나 / 범위 ---------- */
+
+// 같은 간격이 매번 똑같이 반복되면 사람이 아니라 메트로놈으로 읽힌다.
+test('tailGap·burstWait을 범위로도 적을 수 있다', () => {
+  const c = createChatRules({ random: fixed(0.5) });
+
+  const { readAt, replyAt } = c.schedule({ ...kang, burstWait: [40, 80] }, 0);
+  assert.equal(replyAt - readAt, 60000, 'burstWait 중앙값');
+
+  const b = c.bubbleTimes({ tailGap: [18, 28] }, ['Okk', '이겁니다'], 0, 0);
+  assert.equal(b[1].at - b[0].at, 23000, 'tailGap 중앙값');
+  assert.equal(b[1].lead, 6000, '범위여도 입력 중은 붙는다');
+});
+
+test('숫자 하나로 적힌 값도 그대로 받는다', () => {
+  const c = createChatRules({ random: fixed(0.5) });
+  const { readAt, replyAt } = c.schedule(kang, 0);
+  assert.equal(replyAt - readAt, 180000, 'burstWait 180');
+});
+
+test('tailGap이 0이면 말풍선 간격만 벌어진다', () => {
+  const c = createChatRules({ random: fixed(0) });
+  for (const tailGap of [0, [0, 0]]) {
+    const b = c.bubbleTimes({ tailGap }, ['a', 'b'], 0, 0);
+    assert.equal(b[1].at - b[0].at, 700, `tailGap=${JSON.stringify(tailGap)}`);
+    assert.equal(b[1].lead, 0, '입력 중도 안 붙는다');
+  }
+});
+
 /* ---------- 이어지는 답장 ---------- */
 
 const kim = { read: [20, 60], reply: [20, 50], burst: false, burstWait: 0, tailGap: 150 };
@@ -83,7 +112,7 @@ test('burst 아니면 두 번째 답장이 첫 답장 뒤에 붙는다', () => {
   const c = createChatRules({ random: fixed(0) });
   const a = c.schedule(kim, 0);
   const b = c.schedule(kim, 5000, a.replyAt);
-  assert.equal(b.replyAt, a.replyAt + 20000);
+  assert.equal(b.replyAt, a.replyAt + 12000);   // CHAIN 하한
   assert.ok(b.replyAt > a.replyAt);
 });
 
