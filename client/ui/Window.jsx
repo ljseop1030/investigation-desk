@@ -1,19 +1,24 @@
 import { startDrag } from './drag.js';
+import { Glyph } from './icons.jsx';
+import S from './strings.js';
 
 // z는 부모가 배열로 들고 있는다. 창이 자기 z를 가지면 '맨 앞으로'를 계산할 수 없다.
-// 크기는 width/height를 직접 바꾼다. transform: scale을 쓰면 픽셀 폰트가 흐려진다.
-export function Window({ win, focused, onFocus, onClose, onMin, onDrag, onResize, children }) {
+// 위치·크기를 화면 안으로 넣는 일도 부모(screen.js)가 한다. 여기서는 끌린 만큼만 알린다.
+//
+// 메뉴 막대는 아직 눌림만 있고 아무것도 열지 않는다. 기능은 자리부터 잡아두고 붙인다.
+export function Window({ win, frame, focused, icon, menu, status, onFocus, onClose, onMin, onMax, onDrag, onResize, children }) {
   const startMove = (e) => {
     onFocus();
+    if (win.max || e.target.closest('button')) return;
     const b = { x: win.x, y: win.y };
-    startDrag(e, (dx, dy) => onDrag(Math.max(0, b.x + dx), Math.max(0, b.y + dy)));
+    startDrag(e, (dx, dy) => onDrag(b.x + dx, b.y + dy));
   };
 
   const startResize = (e) => {
     e.stopPropagation();
     onFocus();
     const b = { w: win.w, h: win.h };
-    startDrag(e, (dx, dy) => onResize(Math.max(360, b.w + dx), Math.max(240, b.h + dy)));
+    startDrag(e, (dx, dy) => onResize(b.w + dx, b.h + dy));
   };
 
   if (win.min) return null;
@@ -21,35 +26,56 @@ export function Window({ win, focused, onFocus, onClose, onMin, onDrag, onResize
   return (
     <div
       onMouseDown={onFocus}
-      className={`win${focused ? ' is-focused' : ''}`}
-      style={{ left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z }}
+      className={`win raised${focused ? ' is-focused' : ''}${win.max ? ' is-max' : ''}`}
+      style={{ left: frame.x, top: frame.y, width: frame.w, height: frame.h, zIndex: win.z }}
     >
-      <div className="win-bar px" onMouseDown={startMove} onTouchStart={startMove}>
-        <span className="win-title">{win.title}</span>
-        <div className="win-buttons">
+      <div
+        className={`win-bar${focused ? ' is-active' : ''}`}
+        onMouseDown={startMove}
+        onTouchStart={startMove}
+        onDoubleClick={(e) => !e.target.closest('button') && onMax?.()}
+      >
+        <span className="win-title">
+          {icon}
+          {win.title}
+        </span>
+        <span className="win-buttons">
           {onMin && (
-            <button className="win-btn px" onClick={onMin} aria-label="최소화">
-              _
+            <button className="cap-btn raised" type="button" onClick={onMin} aria-label={S.window.minimize}>
+              {Glyph.min}
             </button>
           )}
-          <button className="win-btn px" onClick={onClose} aria-label="닫기">
-            ×
+          {onMax && (
+            <button
+              className="cap-btn raised"
+              type="button"
+              onClick={onMax}
+              aria-label={win.max ? S.window.restore : S.window.maximize}
+            >
+              {win.max ? Glyph.restore : Glyph.max}
+            </button>
+          )}
+          <button className="cap-btn raised cap-close" type="button" onClick={onClose} aria-label={S.window.close}>
+            {Glyph.close}
           </button>
+        </span>
+      </div>
+
+      {menu && (
+        <div className="win-menu" role="menubar">
+          {menu.map((m) => (
+            <button key={m} className="win-menu-item" type="button" role="menuitem">
+              {m}
+            </button>
+          ))}
         </div>
-      </div>
+      )}
 
-      <div className="win-body">{children}</div>
+      <div className="win-body sunken">{children}</div>
 
-      <div className="win-grip" onMouseDown={startResize} onTouchStart={startResize}>
-        <svg viewBox="0 0 16 16" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
-          <rect x="11" y="11" width="2" height="2" fill="#5C666F" />
-          <rect x="8" y="11" width="2" height="2" fill="#5C666F" />
-          <rect x="11" y="8" width="2" height="2" fill="#5C666F" />
-          <rect x="5" y="11" width="2" height="2" fill="#8E979F" />
-          <rect x="11" y="5" width="2" height="2" fill="#8E979F" />
-          <rect x="8" y="8" width="2" height="2" fill="#8E979F" />
-        </svg>
-      </div>
+      {status && <div className="win-status sunken">{status}</div>}
+
+      {!win.max && <div className="win-grip" onMouseDown={startResize} onTouchStart={startResize} aria-hidden="true" />}
     </div>
   );
 }

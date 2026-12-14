@@ -21,6 +21,7 @@ import { GameProvider } from './ui/GameProvider.jsx';
 import { Boot } from './ui/Boot.jsx';
 import { Landing } from './ui/Landing.jsx';
 import { Shell } from './ui/Shell.jsx';
+import { DialogHost } from './ui/Dialog.jsx';
 
 // 기다림 배속. 아무것도 설정하지 않으면 실제 속도로 돈다.
 // 개발 중에는 .env에 VITE_TEMPO=10을 넣는다. 기본값을 안전한 쪽에 두는 이유는,
@@ -85,7 +86,10 @@ const actions = createActions({
   chatApp: CHAT_APP,
 });
 
-events.on('message', (m) => console.log(m.me ? '나:' : `${m.cid}:`, m.text));
+// 개발 중에만. 배포본 콘솔에 대화가 찍히면 F12 한 번에 흐름이 다 보인다.
+if (import.meta.env.DEV) {
+  events.on('message', (m) => console.log(m.me ? '나:' : `${m.cid}:`, m.text));
+}
 
 // 게임 안 시계는 바탕화면에 앉은 순간부터 흐른다. 랜딩과 부팅 화면에서는
 // 아무것도 만기되지 않는다. 시작 화면에 10분을 앉아 있다 들어가도 밀린
@@ -125,9 +129,11 @@ const autosave = createAutosave({
 });
 
 // 콘솔에서 직접 쳐볼 수 있게
-window.game = actions;
-window.view = view;
-window.save = autosave;   // save.flush(true) / save.bytes()
+if (import.meta.env.DEV) {
+  window.game = actions;
+  window.view = view;
+  window.save = autosave;   // save.flush(true) / save.bytes()
+}
 
 // 부팅부터 다시. state와 scheduler가 모듈 최상단에서 한 번 만들어지는
 // 구조라, 새로고침이 setter를 하나씩 되돌리는 것보다 확실하다.
@@ -160,6 +166,15 @@ const watching = { current: null };
 function Game() {
   const [phase, setPhase] = useState(resumeName === null ? 'landing' : 'boot');
   const [name, setName] = useState(resumeName ?? saved?.player?.name ?? '');
+  const [leaving, setLeaving] = useState(false);
+
+  // 새로고침으로 나가는 길(처음부터, 시스템 종료)은 먼저 화면을 까맣게 덮고
+  // 한 프레임 그린 뒤에 떠난다. 안 그러면 새로고침 전까지 남은 화면이 반응 없이
+  // 멈춰 보이거나, 지운 세이브의 바탕화면이 한 번 번쩍인다. (#35)
+  const leave = (go) => {
+    setLeaving(true);
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  };
 
   // tick이 둘이면 말풍선이 두 번 도착한다. 정리를 붙여 이중 마운트에도
   // 하나만 남게 한다. beginSession은 플래그가 있어 두 번 돌지 않는다.
@@ -178,7 +193,9 @@ function Game() {
 
   // 지울 것이 없으면 곧장 시작하고, 있으면 지우고 부팅부터 다시 시작한다.
   // 확인은 Landing이 받는다. 여기까지 왔으면 이미 두 번 누른 것이다.
-  const startNew = () => (hasSave ? restart(name) : enter());
+  const startNew = () => (hasSave ? leave(() => restart(name)) : enter());
+
+  if (leaving) return <div className="cover" />;
 
   if (phase === 'landing') {
     return (
@@ -197,19 +214,21 @@ function Game() {
     return <Boot boot={content.terminal.boot} onDone={() => setPhase('desk')} />;
   }
 
+  // 게임 안에서 세이브를 지우는 길은 없다. 처음부터는 랜딩에서만 한다.
   return (
-    <Shell
-      apps={content.apps}
-      notes={content.notes}
-      status={{ assetTag: content.terminal.boot.assetTag, user: name }}
-      terminal={content.terminal}
-      chatAppId={CHAT_APP}
-      watching={watching}
-      savedScreen={saved?.screen}
-      screenRef={screenRef}
-      onRestart={() => restart(name)}
-      onQuit={quit}
-    />
+    <DialogHost>
+      <Shell
+        apps={content.apps}
+        workMemo={content.notes}
+        status={{ assetTag: content.terminal.boot.assetTag, user: name }}
+        terminal={content.terminal}
+        chatAppId={CHAT_APP}
+        watching={watching}
+        savedScreen={saved?.screen}
+        screenRef={screenRef}
+        onQuit={() => leave(quit)}
+      />
+    </DialogHost>
   );
 }
 

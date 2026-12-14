@@ -2,7 +2,7 @@ import { ACCESS, DELIVERY } from '../../shared/enums.js';
 import { createTiming } from './timing.js';
 
 const APPROVAL = [45, 85]; // 조회 승인까지 (초)
-const MIN_REASON = 5;      // 조회 사유 최소 글자수
+export const MIN_REASON = 5;      // 조회 사유 최소 글자수. 화면(RecordsDb)도 이 값으로 안내한다.
 
 // 어떻게 건네지는가는 access가 이미 말하고 있다. 콘텐츠에 delivery 같은
 // 필드를 따로 두면 access와 어긋날 수 있고, 어긋나도 티가 안 난다.

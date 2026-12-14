@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { startDrag } from './drag.js';
 
+// 아이콘은 한 번 누르면 선택, 두 번 누르면 실행. 끌면 옮긴다.
+// 끌어서 놓은 것은 클릭이 아니다(3px 임계값, drag.js).
 export function DesktopIcon({ app, pos, selected, onSelect, onOpen, onMove }) {
   const last = useRef(0);
 
@@ -11,9 +13,9 @@ export function DesktopIcon({ app, pos, selected, onSelect, onOpen, onMove }) {
       e,
       (dx, dy) => onMove(Math.max(0, b.x + dx), Math.max(0, b.y + dy)),
       (moved) => {
-        if (moved) return;   // 밀었으면 클릭이 아니다
+        if (moved) return;
         const t = Date.now();
-        if (t - last.current < 450) onOpen();
+        if (t - last.current < 450) onOpen?.();
         last.current = t;
       }
     );
@@ -21,14 +23,16 @@ export function DesktopIcon({ app, pos, selected, onSelect, onOpen, onMove }) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onMouseDown={start}
       onTouchStart={start}
-      onDoubleClick={onOpen}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen?.()}
       className={`icon${selected ? ' is-sel' : ''}`}
       style={{ left: pos.x, top: pos.y }}
     >
-      <div className="icon-art">{app.icon}</div>
-      <div className="icon-label">{app.label}</div>
+      {app.icon}
+      <span className="icon-label">{app.label}</span>
     </div>
   );
 }

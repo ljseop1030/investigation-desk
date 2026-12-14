@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RECORD } from '../../core/view.js';
 import { STATUS } from '../../shared/enums.js';
-import { fmt } from './format.js';
+import { fmt, whoOf } from './format.js';
 
 const Ctx = createContext(null);
 export const useGame = () => useContext(Ctx);
@@ -49,10 +49,7 @@ export function GameProvider({ actions, view, events, content, watching, childre
   useEffect(() => {
     const recordTitle = (id) => content.records.find((r) => r.id === id)?.title ?? id;
     const formTitle = (id) => content.forms.find((f) => f.id === id)?.title ?? id;
-    const who = (cid) => {
-      const c = content.characters.find((x) => x.id === cid);
-      return c ? `${c.name} ${c.rank ?? ''}`.trim() : cid;
-    };
+    const who = (cid) => whoOf(content.characters, cid);
     const T = content.systems;
 
     const off = [

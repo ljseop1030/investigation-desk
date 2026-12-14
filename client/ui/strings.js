@@ -14,6 +14,7 @@ export default {
     submit: '제출',
     resubmit: '다시 제출',
     confirm: '확인',
+    cancel: '취소',
     back: '뒤로',
     login: '로그인',
     newGame: '처음부터',
@@ -22,8 +23,14 @@ export default {
   },
 
   landing: {
+    // 제목 글꼴은 이 글자들만 받아온다(style.css의 text=). 제목을 바꾸면 거기도 고친다.
+    title: 'Case by Case',
     continue: '이어서',
     about: '게임 정보',
+    records: '게임 기록',
+    switchProfile: '프로필 변경',
+    needName: '이름을 입력하면 시작할 수 있습니다.',
+    credit: '© 섭퀘스트',
     noSave: '저장된 작업 없음',
     namePlaceholder: '사용자 이름',
     loading: '이전 작업 상태를 불러오는 중…',
@@ -44,12 +51,40 @@ export default {
   },
 
   desktop: {
-    hint: '바탕화면 아이콘을 두 번 눌러 실행하십시오.',
     start: '시작',
-    // 확인 문구는 한 번 더 누르면 실행된다는 사실까지 문장 안에 담는다.
+    // 랜딩의 처음부터. 확인 문구는 한 번 더 누르면 실행된다는 사실까지 문장 안에 담는다.
     // 별도 안내를 옆에 붙이면 두 줄이 되고, 타자로 찍히는 맛이 죽는다.
     resetConfirm: '저장된 진행 상황을 모두 지웁니다. 한 번 더 누르면 실행됩니다.',
-    quitConfirm: '작업을 저장하고 시작 화면으로 나갑니다. 한 번 더 누르면 실행됩니다.',
+    quitTitle: '시스템 종료',
+    quitConfirm: '작업을 저장하고 시작 화면으로 나갑니다.\n계속하시겠습니까?',
+    quitOk: '종료',
+    // 운영체제가 원래 갖고 있는 것들. 아직 눌림만 있고 아무것도 열지 않는 것이 많다.
+    myPc: '내 PC',
+    trash: '휴지통',
+    netSwitch: '인터넷PC\n전환',
+    notepad: '메모장',
+    hwpEditor: '한글 문서 편집기',
+    myDocs: '내 문서',
+    controlPanel: '제어판',
+    help: '도움말',
+    logoff: '로그오프',
+    shutdown: '시스템 종료',
+    // 알림 영역
+    security: '보안 에이전트 실행 중',
+    network: '네트워크 연결됨',
+    sound: '소리 켜짐',
+    ime: '가',
+    imeLabel: '입력 언어 한글',
+  },
+
+  // 창 단추와 메뉴 막대. 메뉴는 아직 눌림만 있고 아무것도 열지 않는다.
+  window: {
+    minimize: '최소화',
+    maximize: '최대화',
+    restore: '이전 크기로',
+    close: '닫기',
+    menu: ['파일', '편집', '보기', '도움말'],
+    chatMenu: ['대화', '연락처', '보기', '도움말'],
   },
 
   polnet: {
@@ -65,12 +100,31 @@ export default {
     listTitle: '배정된 양식',
     backToList: '← 양식 목록',
     requestedBy: '요청 {who}',
+    emptyConfirm: '{total}칸 중 {n}칸이 비어 있습니다.\n빈 칸은 반려 사유가 됩니다. 그대로 제출하시겠습니까?',
   },
 
   messenger: {
     inputPlaceholder: '메시지 입력 (Enter 전송)',
+    inputLabel: '메시지 입력',
     send: '전송',
     typing: '{name} 님이 입력 중…',
+    started: '대화 시작 / {time}',
+    me: '나',
+    // 상태 표시줄 오른쪽. 내 상태만 말한다. 상대가 접속 중인지는 단말이 알려주지 않는다.
+    online: '온라인',
+  },
+
+  notepad: {
+    title: '메모장',
+    newMemo: '새 메모',
+    delete: '삭제',
+    deleteConfirm: '「{title}」 메모를 지웁니다.\n지운 메모는 되살릴 수 없습니다.',
+    pin: '바탕화면에 붙이기',
+    unpin: '바탕화면에서 떼기',
+    untitled: '제목 없음',
+    placeholder: '첫 줄이 제목이 됩니다.',
+    readOnly: '계정 정보는 고칠 수 없습니다.',
+    closeMemo: '바탕화면에서 떼기',
   },
 
   toast: {

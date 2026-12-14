@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { STATUS } from '../../shared/enums.js';
 import S from './strings.js';
-import { fmt } from './format.js';
+import { fmt, whoOf } from './format.js';
+import { useDialog } from './Dialog.jsx';
 import { useGame } from './GameProvider.jsx';
 
 export function Collector() {
   const { content, actions, view, formStates } = useGame();
+  const ask = useDialog();
   const forms = content.forms;
   const T = content.systems.form;
 
@@ -21,10 +23,7 @@ export function Collector() {
     return c ? `${c.no} · ${c.title}` : null;
   };
 
-  const who = (cid) => {
-    const c = content.characters.find((x) => x.id === cid);
-    return c ? `${c.name} ${c.rank ?? ''}`.trim() : cid;
-  };
+  const who = (cid) => whoOf(content.characters, cid);
 
   const form = forms.find((f) => f.id === open);
   if (!form) {
@@ -42,9 +41,25 @@ export function Collector() {
     actions.saveDraft(form.id, next);
   };
 
+  // 빈 칸을 남긴 채 내면 한 번 묻는다. 반려로 돌아오긴 하지만, 실수로 누른
+  // 것과 일부러 낸 것을 구별할 기회는 줘야 한다. (#26-17)
+  const submit = async () => {
+    const empty = form.fields.filter((f) => !(values[f.id] ?? '').trim()).length;
+    if (empty > 0) {
+      const ok = await ask({
+        title: form.title,
+        message: fmt(S.collector.emptyConfirm, { n: empty, total: form.fields.length }),
+        ok: S.common.submit,
+        tone: 'warn',
+      });
+      if (!ok) return;
+    }
+    actions.submitForm(form.id, values);
+  };
+
   return (
     <div className="form-pane">
-      <button className="link" style={{ marginBottom: 10 }} onClick={() => setOpen(null)}>
+      <button type="button" className="link form-back" onClick={() => setOpen(null)}>
         {S.collector.backToList}
       </button>
 
@@ -79,25 +94,42 @@ export function Collector() {
               {good && <span className="field-mark is-ok">{T.fieldOk}</span>}
             </div>
             <div className="field-hint">{f.hint}</div>
-            <input
-              className={`field-input${bad ? ' is-bad' : ''}`}
+            <GrowField
+              className={`field field-input${bad ? ' is-bad' : ''}`}
               value={values[f.id] ?? ''}
               disabled={locked}
+              aria-label={f.label}
               onChange={(e) => setField(f.id, e.target.value)}
             />
           </div>
         );
       })}
 
-      <button
-        className="btn btn-default"
-        style={{ marginTop: 8 }}
-        onClick={() => actions.submitForm(form.id, values)}
-        disabled={locked}
-      >
+      <button type="button" className="btn btn-default form-submit" onClick={submit} disabled={locked}>
         {st.status === STATUS.DONE && !marks.pass ? S.common.resubmit : S.common.submit}
       </button>
     </div>
+  );
+}
+
+// 값이 길면 칸이 아래로 늘어난다. 한 줄 칸에서 끝이 잘려 채운 칸을 빈칸으로
+// 착각하는 일이 있었다. (#26-33) Enter는 줄바꿈이 아니라 아무 일도 하지 않는다.
+function GrowField(props) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 2 + 'px';
+  }, [props.value]);
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      spellCheck={false}
+      onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+    />
   );
 }
 
@@ -129,6 +161,7 @@ function FormList({ forms, formStates, draft, caseLabel, onOpen }) {
         return (
           <button
             key={f.id}
+            type="button"
             onClick={() => onOpen(f.id)}
             className={`form-card${done ? ' is-done' : ''}`}
           >
