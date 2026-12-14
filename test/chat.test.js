@@ -34,6 +34,49 @@ test('tailGap이 있으면 두 번째 말풍선만 벌어진다', () => {
   assert.equal(b[1].lead, 6000);
 });
 
+/* ---------- 입력 중 (style.typing) ---------- */
+
+const yoo = { read: [5, 5], typing: [30, 30], reply: [2, 2], burst: false, burstWait: 0, tailGap: 0 };
+
+test('첫 말풍선은 startedAt에서 typing만큼 뒤에 온다', () => {
+  const c = createChatRules({ random: fixed(0) });
+  const b = c.bubbleTimes(yoo, ['네.'], 1000, 1000);
+  assert.equal(b[0].at, 31000);
+  assert.equal(b[0].lead, 30000, '그 구간 내내 입력 중');
+});
+
+test('모델이 typing보다 오래 끌면 앞당기지 않는다', () => {
+  const c = createChatRules({ random: fixed(0) });
+  // startedAt 0에 불렀는데 응답이 40초 걸렸다.
+  const b = c.bubbleTimes(yoo, ['네.'], 40000, 0);
+  assert.equal(b[0].at, 40300, '지나간 typing을 다시 기다리지 않는다');
+  assert.equal(b[0].lead, 40300, '기다린 시간 전부가 입력 중이었다');
+});
+
+// 어긋나면 working이 꺼지는 순간 '입력 중'이 한 번 깜빡인다.
+test('첫 말풍선의 lead 구간은 startedAt에서 시작한다', () => {
+  const c = createChatRules({ random: fixed(0) });
+  for (const [now, startedAt] of [[1000, 1000], [9000, 1000], [40000, 0]]) {
+    const b = c.bubbleTimes(yoo, ['네.'], now, startedAt);
+    assert.equal(b[0].at - b[0].lead, startedAt, `now=${now}`);
+  }
+});
+
+test('typing은 배속에 눌린다', () => {
+  const a = createChatRules({ tempo: 1, random: fixed(0) }).bubbleTimes(yoo, ['네.'], 0, 0);
+  const b = createChatRules({ tempo: 10, random: fixed(0) }).bubbleTimes(yoo, ['네.'], 0, 0);
+  assert.equal(a[0].at, 30000);
+  assert.equal(b[0].at, 3000);
+});
+
+test('typing이 없으면 첫 말풍선은 종전대로 바로 온다', () => {
+  const c = createChatRules({ random: fixed(0) });
+  const b = c.bubbleTimes({ tailGap: 0 }, ['a'], 1000, 1000);
+  assert.equal(b[0].at, 1300, 'SEND_LAG만');
+});
+
+/* ---------- 이어지는 답장 ---------- */
+
 const kim = { read: [20, 60], reply: [20, 50], burst: false, burstWait: 0, tailGap: 150 };
 
 test('burst 아니면 두 번째 답장이 첫 답장 뒤에 붙는다', () => {

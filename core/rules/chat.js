@@ -38,12 +38,29 @@ export function createChatRules(opts = {}) {
     },
 
     // tailGap은 기다림이라 배속에 눌리고, 말풍선 사이는 그대로다.
-    bubbleTimes(style, texts, now) {
-      let at = now + beat(SEND_LAG);
+    //
+    // startedAt은 '입력 중'의 0점 — 응답을 부른 시각이다. 첫 말풍선은 거기서
+    // style.typing만큼 지나야 도착한다. 모델이 그보다 오래 끌면 그 시간이
+    // 그대로 노출된다. 앞당기지 않는 이유는, 이미 치고 있던 것으로 보여야
+    // 하는데 다 치고 나서 더 기다리는 그림이 되기 때문.
+    //
+    // 첫 말풍선의 lead를 at - startedAt으로 잡는다. syncTyping이
+    // now >= at - lead로 판정하므로, 그 구간이 working(응답 대기)이 꺼지는
+    // 시점에 이미 시작돼 있어야 '입력 중'이 깜빡이지 않고 이어받는다.
+    bubbleTimes(style, texts, now, startedAt = now) {
+      const first = Math.max(
+        now + beat(SEND_LAG),
+        startedAt + wait(pick(style.typing ?? [0, 0]))
+      );
+      let at = first;
       return texts.map((text, i) => {
         if (i === 1 && style.tailGap) at += wait(style.tailGap);
         else if (i) at += beat(pick(BUBBLE_GAP));
-        return { text, at, lead: i === 1 && style.tailGap ? wait(LEAD) : 0 };
+
+        let lead = 0;
+        if (i === 0) lead = first - startedAt;
+        else if (i === 1 && style.tailGap) lead = wait(LEAD);
+        return { text, at, lead };
       });
     },
   };
