@@ -85,10 +85,59 @@ if (!existsSync(ROOT) || dirs('').length === 0) {
   if (!personas.length) problems.push(`${ROOT}/personas/ 에 persona 파일이 없습니다.`);
 }
 
+// 파일이 다 있어도 조용히 틀리는 자리가 하나 더 있다.
+//
+// 자료 블록을 고르는 조건이 access 하나라, access가 하나 늘거나 어떤 담당자의
+// 자료가 전부 한쪽 종류이면 그 사람은 블록을 통째로 못 받는다. 그래도 빌드는
+// 성공하고 배포도 통과한다. 화면에서는 모델이 키를 말풍선에 치는 것으로 나타나고,
+// 그게 왜인지는 프롬프트를 덤프해보기 전까지 알 수가 없다. 실제로 그렇게 샜다.
+//
+// 불변식 하나다 — 담당자가 있는 자료는 그 담당자가 delivers에 적을 수 있어야
+// 하고, 그 키가 그 사람의 시스템 프롬프트에 실려 있어야 한다.
+//
+// 콘텐츠가 붙어 있을 때만 돌릴 수 있는 검사라 여기 말고는 둘 자리가 없다.
+// 부모의 test/는 콘텐츠 없이 도는 게 정상이라 prompt.js를 import할 수 없다.
+const wiring = [];
+
+if (!problems.length) {
+  try {
+    const { records } = await import('../content/cases/index.js');
+    const { buildSystem, deliverKeys } = await import('../content/prompt.js');
+
+    const providers = [...new Set(records.filter((r) => r.provider).map((r) => r.provider))];
+
+    for (const cid of providers) {
+      const keys = deliverKeys(cid);
+      const system = buildSystem({ characterId: cid });
+
+      records
+        .filter((r) => r.provider === cid)
+        .forEach((r) => {
+          if (!keys.includes(r.id)) {
+            wiring.push(`어느 블록도 담당하지 않음: ${cid} / ${r.id} (access: ${r.access})`);
+          } else if (!system.includes(r.id)) {
+            wiring.push(`블록은 있는데 프롬프트에 안 실림: ${cid} / ${r.id}`);
+          }
+        });
+    }
+  } catch (e) {
+    // prompt.js는 조립 중에 던진다(구두 자료 본문 누락 등). 배포된 뒤에 던지면
+    // 그 캐릭터가 영영 폴백으로 도니 여기서 잡는 편이 낫다.
+    wiring.push(`프롬프트를 조립하지 못했습니다: ${e.message}`);
+  }
+}
+
 if (problems.length) {
   console.error('콘텐츠 확인 실패\n');
   problems.forEach((p) => console.error('  ' + p));
   console.error('\n  git submodule update --init --recursive');
+  process.exit(1);
+}
+
+if (wiring.length) {
+  console.error('프롬프트 배선 확인 실패\n');
+  wiring.forEach((p) => console.error('  ' + p));
+  console.error('\n  content/prompt.js의 자료 블록을 확인하십시오.');
   process.exit(1);
 }
 
