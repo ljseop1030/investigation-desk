@@ -13,7 +13,7 @@ export function Polnet() {
 
   return (
     <div className="split">
-      <div className="list-pane">
+      <div className="list-pane sunken">
         {cats.map((cat) => (
           <div key={cat}>
             <div className="list-group">{cat}</div>
@@ -22,6 +22,7 @@ export function Polnet() {
               .map((d) => (
                 <button
                   key={d.id}
+                  type="button"
                   onClick={() => setSel(d.id)}
                   className={`list-item${sel === d.id ? ' is-sel' : ''}`}
                 >
@@ -32,7 +33,7 @@ export function Polnet() {
         ))}
       </div>
 
-      <div className="doc-pane">
+      <div className="doc-pane sunken">
         <div className="doc-title">{doc.title}</div>
         <div className="doc-meta">
           {fmt(S.polnet.posted, { team: content.TEAM })}

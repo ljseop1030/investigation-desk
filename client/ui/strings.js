@@ -43,8 +43,8 @@ export default {
   },
 
   login: {
-    idPlaceholder: '아이디',
-    pwPlaceholder: '비밀번호',
+    id: '아이디',
+    pw: '비밀번호',
     failed: '아이디 또는 비밀번호가 올바르지 않습니다.',
     failedCount:
       '아이디 또는 비밀번호가 올바르지 않습니다. ({n}/{max}회, {max}회 실패 시 계정이 잠깁니다)',

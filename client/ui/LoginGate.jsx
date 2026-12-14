@@ -34,29 +34,31 @@ export function LoginGate({ app, onSubmit }) {
         {app.org && <div className="login-brand-org">{app.org}</div>}
       </div>
 
-      <div className="login-box">
+      <div className="login-box raised">
         <div className="login-inner">
           <div className="login-notice">{app.notice}</div>
 
-          <input
-            className="field"
-            aria-label={S.login.idPlaceholder}
-            autoComplete="off"
-            value={u}
-            onChange={(e) => setU(e.target.value)}
-            onKeyDown={onEnter}
-            placeholder={S.login.idPlaceholder}
-          />
-          <input
-            className="field login-pw"
-            aria-label={S.login.pwPlaceholder}
-            autoComplete="off"
-            type="password"
-            value={p}
-            onChange={(e) => setP(e.target.value)}
-            onKeyDown={onEnter}
-            placeholder={S.login.pwPlaceholder}
-          />
+          <label className="login-row">
+            <span>{S.login.id}</span>
+            <input
+              className="field"
+              autoComplete="off"
+              value={u}
+              onChange={(e) => setU(e.target.value)}
+              onKeyDown={onEnter}
+            />
+          </label>
+          <label className="login-row">
+            <span>{S.login.pw}</span>
+            <input
+              className="field"
+              autoComplete="off"
+              type="password"
+              value={p}
+              onChange={(e) => setP(e.target.value)}
+              onKeyDown={onEnter}
+            />
+          </label>
 
           {err && <div className="login-err">{err}</div>}
 

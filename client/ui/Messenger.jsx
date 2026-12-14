@@ -12,16 +12,19 @@ const clock = (ts) => clock12(ts, S.clock);
 // 같은 사람이 잇달아 한 말은 머리줄 하나 아래에 문단으로 붙인다.
 // 사이가 이만큼 벌어지면 머리줄을 새로 단다. 분 단위 시각이 바뀌는 것보다
 // 대화의 숨이 끊기는 쪽이 기준이다.
+// 내 말은 읽힘 여부가 바뀌는 곳에서도 끊는다. 읽음 표시 1은 머리줄에 붙으므로,
+// 읽힌 말과 안 읽힌 말이 한 머리줄에 묶이면 1이 이미 읽힌 말에 붙어 보인다.
 const GROUP_GAP = 3 * 60 * 1000;
 
 const groupLog = (log) => {
   const out = [];
   log.forEach((m) => {
     const g = out.at(-1);
-    if (g && g.me === m.me && m.at - g.last < GROUP_GAP) {
+    const sameRead = !m.me || !!g?.read === !!m.read;
+    if (g && g.me === !!m.me && m.at - g.last < GROUP_GAP && sameRead) {
       g.items.push(m);
       g.last = m.at;
-    } else out.push({ me: !!m.me, at: m.at, last: m.at, items: [m] });
+    } else out.push({ me: !!m.me, read: !!m.read, at: m.at, last: m.at, items: [m] });
   });
   return out;
 };
@@ -152,7 +155,7 @@ export function Messenger({ chatRequest, watching, draftStore }) {
           )}
 
           {groups.map((g, gi) => {
-            const pending = g.me && g.items.some((m) => !m.read);
+            const pending = g.me && !g.read;
             return (
               <div key={gi} className="msg-group">
                 <div className={`msg-who${g.me ? ' is-mine' : ''}`}>
