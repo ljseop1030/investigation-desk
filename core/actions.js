@@ -198,6 +198,9 @@ export function createActions({ content, state, scheduler, events, rules, clock,
       return;
     }
 
+    // '입력 중'의 0점. style.typing은 여기서부터 첫 말풍선까지를 잰다.
+    // 모델을 부르기 전이어야 한다 — 응답에 걸린 시간도 치고 있던 시간이다.
+    const startedAt = clock.now();
     p().working[cid] = true;
 
     let out;
@@ -218,7 +221,7 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     // [{ id, kind }]. 등록인지 구두인지는 규칙이 정해서 붙여 보낸다.
     const ok = records.validDeliveries(out.delivers, cid, p().delivered);
 
-    chat.bubbleTimes(c.style, texts, clock.now()).forEach((b, i) =>
+    chat.bubbleTimes(c.style, texts, clock.now(), startedAt).forEach((b, i) =>
       arrive(cid, b.text, b.at, {
         lead: b.lead,
         last: i === texts.length - 1,
@@ -230,6 +233,10 @@ export function createActions({ content, state, scheduler, events, rules, clock,
   /* ---------- 입력 중 ---------- */
 
   // working(응답 대기)과 lead 구간 둘 다 켠다. 파생값이라 저장하지 않는다.
+  //
+  // 둘은 이어 달린다. working은 모델을 부르는 동안 켜고, 응답이 오면 꺼진다.
+  // 그 시점에 첫 말풍선의 lead 구간이 이미 시작돼 있어서(chat.bubbleTimes가
+  // startedAt 기준으로 잡는다) 끊기지 않고 넘어간다.
   let typingOn = new Set();
 
   function syncTyping(now) {

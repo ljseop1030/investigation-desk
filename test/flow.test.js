@@ -41,6 +41,12 @@ const CONTENT = {
       style: { read: [20, 20], reply: [20, 20], burst: false, burstWait: 0, bubbles: [2, 3], tailGap: 150 },
       fallback: ['이런 것까지 나한테 물어봐요?'],
     },
+    // typing을 가진 유일한 픽스처. 읽기·답장을 0으로 둬서 typing 구간만 본다.
+    {
+      id: 'yoo', name: '유현욱',
+      style: { read: [0, 0], typing: [30, 30], reply: [0, 0], burst: false, burstWait: 0, bubbles: [1, 2], tailGap: 0 },
+      fallback: ['네.'],
+    },
   ],
   records: [
     { id: '1187-victim', access: ACCESS.RESTRICTED },
@@ -483,6 +489,38 @@ test('입력 중은 바뀔 때만 알린다', async () => {
   typing.forEach((t, i) => {
     if (i) assert.notEqual(t.on, typing[i - 1].on, `${i}번째가 앞과 같다`);
   });
+});
+
+test('모델이 빨리 답해도 입력 중은 typing만큼 뜬다', async () => {
+  // 유현욱은 「답장은 짧은데 치는 중이 오래」다. working(응답 대기)만으로는
+  // 모델이 곧장 답하는 순간 '입력 중'도 같이 꺼져서 그 성격이 안 나온다.
+  const { actions, typing, seen, run } = setup({
+    reply: async () => ({ messages: ['네.'] }),
+  });
+
+  actions.send('yoo', '현장 어땠습니까');
+  await run(5);
+  assert.deepEqual(typing.at(-1), { cid: 'yoo', on: true }, '응답이 와도 계속 켜져 있다');
+  assert.equal(replies(seen).length, 0, '아직 말풍선은 없다');
+
+  await run(28);
+  assert.deepEqual(typing.at(-1), { cid: 'yoo', on: false });
+  assert.equal(replies(seen).length, 1);
+  assert.equal(replies(seen)[0].text, '네.');
+});
+
+test('응답이 도착해도 입력 중이 깜빡이지 않는다', async () => {
+  // working이 꺼지는 시점에 lead 구간이 이미 시작돼 있어야 한다.
+  // 어긋나면 켜짐 → 꺼짐 → 켜짐 → 꺼짐이 된다.
+  const { actions, typing, run } = setup({
+    reply: async () => ({ messages: ['네.'] }),
+  });
+
+  actions.send('yoo', '현장 어땠습니까');
+  await run(35);
+
+  const mine = typing.filter((t) => t.cid === 'yoo').map((t) => t.on);
+  assert.deepEqual(mine, [true, false], '켜짐·꺼짐 한 번씩');
 });
 
 /* ---------- 로그인 ---------- */

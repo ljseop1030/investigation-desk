@@ -1,4 +1,5 @@
 import { ACCESS } from '../shared/enums.js';
+import { countUnread } from '../shared/unread.js';
 
 // access(콘텐츠)와 진행 상태를 합쳐야 나온다. UI 세 군데에서 각자 계산하지 않도록.
 export const RECORD = {
@@ -46,10 +47,10 @@ export function createView({ state, content }) {
     // 전부 미확인으로 잡힌다.
     seenAt: () => clone(p().seenAt),
 
-    // 뱃지는 저장하지 않고 seenAt에서 센다.
+    // 뱃지는 저장하지 않고 seenAt에서 센다. 식은 shared/unread.js가 갖는다 —
+    // Messenger가 React 상태에서 같은 계산을 해야 해서 자리가 둘이다.
     unread(cid) {
-      const since = p().seenAt[cid] ?? 0;
-      return (p().chats[cid] ?? []).filter((m) => !m.me && m.at > since).length;
+      return countUnread(p().chats[cid], p().seenAt[cid] ?? 0);
     },
 
     isAuthed: (appId) => !!p().authed[appId],

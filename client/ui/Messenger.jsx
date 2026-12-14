@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TRAIT } from '../../shared/enums.js';
+import { countUnread } from '../../shared/unread.js';
 import S from './strings.js';
 import { fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
@@ -33,10 +34,8 @@ export function Messenger({ chatRequest, watching }) {
   const end = useRef(null);
   const [text, setText] = useState('');
 
-  const unread = (cid) => {
-    const since = seenAt[cid] ?? 0;
-    return (chats[cid] ?? []).filter((m) => !m.me && m.at > since).length;
-  };
+  // core/view.js와 같은 식. 여기서 세는 이유는 shared/unread.js 머리에 있다.
+  const unread = (cid) => countUnread(chats[cid], seenAt[cid] ?? 0);
 
   // 토스트에서 열면 그 대화로 옮긴다.
   useEffect(() => {
