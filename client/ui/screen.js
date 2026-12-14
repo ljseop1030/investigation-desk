@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { fit, nextSlot, maximized } from './geometry.js';
 
-// 창 목록·아이콘 위치·포스트잇 좌표. 게임 진행이 아니라 화면 배치라 core에 두지 않는다.
+// 창 목록·아이콘 위치·메모(근무 메모 쪽지 자리 포함). 게임 진행이 아니라 화면 배치라 core에 두지 않는다.
 // 저장은 하되 progress와 같은 레벨에 두지 않는다. P10에서 진행만 서버로 간다.
 
-// 창은 언제나 포스트잇 위에 있다. 같은 z 대역에서 다투게 두면 순서가 뒤집힌다.
+// 창은 언제나 쪽지 위에 있다. 같은 z 대역에서 다투게 두면 순서가 뒤집힌다.
 const WIN_Z = 1000;
 const NOTE_Z = 10;
 
@@ -20,27 +20,23 @@ const gridPos = (i) => ({
   y: ICON_GRID.y + (i % ICON_GRID.rows) * ICON_GRID.h,
 });
 
-// 포스트잇에 적힌 계정은 앱에서 가져온다. 콘텐츠에 두 번 적지 않기 위해서다.
-const noteText = (app, memo) => {
-  const lines = app ? [app.private?.user, app.private?.pw].filter(Boolean).join('\n') : '';
-  return memo ? `${lines}\n\n${memo}` : lines;
+// 메모. 근무 메모는 콘텐츠에서 오고 늘 첫째다. 나머지는 플레이어가 만든 것.
+// 근무 메모의 계정 줄은 저장하지 않는다. 앱에서 매번 다시 읽는다(콘텐츠에 두 번
+// 적지 않기 위해서). 저장하는 것은 플레이어가 고칠 수 있는 본문과 자리뿐이다.
+const initMemos = (work, saved) => {
+  const s = saved?.find((m) => m.id === work.id);
+  return [
+    {
+      id: work.id,
+      text: s?.text ?? work.lines.join('\n'),
+      pinned: s?.pinned ?? true,
+      r: s?.r ?? work.pos.r,
+      y: s?.y ?? work.pos.y,
+      z: s?.z ?? NOTE_Z,
+    },
+    ...(saved ?? []).filter((m) => m.id !== work.id).map(({ id, text }) => ({ id, text: text ?? '' })),
+  ];
 };
-
-// 좌표는 id로 붙인다. 배열 인덱스로 두면 콘텐츠에서 순서가 바뀐 날
-// 좌표가 엉뚱한 쪽지에 붙는다.
-const initNotes = (noteDefs, apps, savedNotes) =>
-  noteDefs.map((n, i) => {
-    const app = apps.find((a) => a.id === n.ref);
-    const saved = savedNotes?.find((x) => x.id === n.id);
-    return {
-      ...n,
-      title: n.title ?? app?.short ?? app?.label ?? n.ref,
-      text: n.text ?? noteText(app, n.memo),
-      r: saved?.r ?? n.pos.r,
-      y: saved?.y ?? n.pos.y,
-      z: saved?.z ?? NOTE_Z + i,
-    };
-  });
 
 // 세이브에서 창을 되살린다. 콘텐츠에 없는 앱은 버리고, 제목은 콘텐츠에서 다시 읽는다.
 // 세이브의 제목을 믿으면 콘텐츠를 고친 뒤에도 옛 이름이 뜨고, 없는 앱을 믿으면
@@ -57,7 +53,7 @@ const restoreWins = (saved, apps, view) =>
 // 새 격자와 겹치므로 버리고 기본 자리에서 시작한다. 창은 좌표 보정만으로 충분하다.
 const LAYOUT = 2;
 
-export function useScreen({ apps, icons: iconDefs, notes: noteDefs, saved: raw }) {
+export function useScreen({ apps, icons: iconDefs, workMemo, saved: raw }) {
   const saved = raw?.layout === LAYOUT ? raw : { wins: raw?.wins, top: raw?.top };
   const [view, setView] = useState(viewport);
   const [wins, setWins] = useState(() => restoreWins(saved?.wins, apps, viewport()));
@@ -66,8 +62,8 @@ export function useScreen({ apps, icons: iconDefs, notes: noteDefs, saved: raw }
     ...Object.fromEntries(iconDefs.map((a, i) => [a.id, gridPos(i)])),
     ...(saved?.icons ?? {}),
   }));
-  const [notes, setNotes] = useState(() => initNotes(noteDefs, apps, saved?.notes));
-  const [noteTop, setNoteTop] = useState(() => saved?.noteTop ?? NOTE_Z + noteDefs.length);
+  const [memos, setMemos] = useState(() => initMemos(workMemo, saved?.memos));
+  const [noteTop, setNoteTop] = useState(() => saved?.noteTop ?? NOTE_Z + 1);
   const noteTopRef = useRef(noteTop);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -107,15 +103,15 @@ export function useScreen({ apps, icons: iconDefs, notes: noteDefs, saved: raw }
 
   const patch = (id, next) =>
     setWins((ws) => ws.map((w) => (w.id === id ? fit({ ...w, ...next }, viewRef.current) : w)));
-  const patchNote = (id, next) =>
-    setNotes((ns) => ns.map((n) => (n.id === id ? { ...n, ...next } : n)));
+  const patchMemo = (id, next) =>
+    setMemos((ms) => ms.map((m) => (m.id === id ? { ...m, ...next } : m)));
 
   return {
     view,
     wins,
     top,
     icons,
-    notes,
+    memos,
     open,
     focus,
     close: (id) => setWins((ws) => ws.filter((w) => w.id !== id)),
@@ -124,14 +120,24 @@ export function useScreen({ apps, icons: iconDefs, notes: noteDefs, saved: raw }
     move: (id, x, y) => patch(id, { x, y }),
     resize: (id, w, h) => patch(id, { w, h }),
     moveIcon: (id, x, y) => setIcons((p) => ({ ...p, [id]: { x, y } })),
-    moveNote: (id, r, y) => patchNote(id, { r, y }),
+    moveNote: (id, r, y) => patchMemo(id, { r, y }),
     // 다음 z는 ref에서 센다. 렌더 시점 noteTop을 읽으면 한 프레임에 두 번 올릴 때
     // 같은 z가 두 장에 붙는다.
     raiseNote: (id) => {
       noteTopRef.current += 1;
       setNoteTop(noteTopRef.current);
-      patchNote(id, { z: noteTopRef.current });
+      patchMemo(id, { z: noteTopRef.current });
     },
+
+    // 메모장. 새 메모는 맨 뒤에 붙고, 근무 메모는 지울 수 없다.
+    addMemo: () => {
+      const id = 'memo-' + Date.now().toString(36);
+      setMemos((ms) => [...ms, { id, text: '' }]);
+      return id;
+    },
+    editMemo: (id, text) => patchMemo(id, { text }),
+    deleteMemo: (id) => setMemos((ms) => (id === workMemo.id ? ms : ms.filter((m) => m.id !== id))),
+    pinMemo: (id, pinned) => patchMemo(id, { pinned }),
 
     // 저장에 나가는 모양. 파생값(제목·본문)은 콘텐츠에서 다시 만든다.
     snapshot: () => ({
@@ -139,7 +145,7 @@ export function useScreen({ apps, icons: iconDefs, notes: noteDefs, saved: raw }
       wins: wins.filter((w) => !isTransient(w.id)),
       top: isTransient(top) ? null : top,
       icons,
-      notes: notes.map(({ id, r, y, z }) => ({ id, r, y, z })),
+      memos: memos.map(({ id, text, pinned, r, y, z }) => ({ id, text, pinned, r, y, z })),
       noteTop,
     }),
   };

@@ -219,7 +219,7 @@ function Game() {
     <DialogHost>
       <Shell
         apps={content.apps}
-        notes={content.notes}
+        workMemo={content.notes}
         status={{ assetTag: content.terminal.boot.assetTag, user: name }}
         terminal={content.terminal}
         chatAppId={CHAT_APP}

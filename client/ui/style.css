@@ -250,31 +250,49 @@ pre { margin: 0; }
 /* 포스트잇. 색은 CSS에, 어느 색인지는 content/screen/notes.js의 tone에. */
 .postit {
   position: absolute;
-  width: 150px;
+  width: 215px;
   user-select: none;
   border: 1px solid #7A744D;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
-  background: var(--note-face);
-  color: var(--note-ink);
+  background: #EFE7B0;
+  color: #2B2817;
 }
-.postit.is-yellow { --note-face: #EFE7B0; --note-bar: #DFD38C; --note-ink: #2B2817; }
-.postit.is-blue   { --note-face: #C6CFDA; --note-bar: #B0BCCB; --note-ink: #2A2F36; }
 .postit-bar {
   height: 20px;
   display: flex;
   align-items: center;
-  padding: 0 6px 0 8px;
+  justify-content: space-between;
+  padding: 0 4px 0 8px;
   font-weight: 700;
   cursor: move;
-  background: var(--note-bar);
+  background: #DFD38C;
   border-bottom: 1px solid #7A744D;
 }
-.postit-body {
-  padding: 8px 10px 10px;
-  font-family: var(--font-mono);
-  line-height: 18px;
-  white-space: pre-wrap;
-}
+.postit-x { width: 18px; height: 18px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; color: inherit; cursor: default; }
+.postit-x:hover { border-color: #FFFBE0 #7A744D #7A744D #FFFBE0; }
+.postit-x:active { border-color: #7A744D #FFFBE0 #FFFBE0 #7A744D; }
+.postit-body { padding: 8px 10px 10px; font-family: var(--font-mono); line-height: 18px; }
+
+/* 근무 메모의 계정 줄. 쪽지와 메모장이 같이 쓴다. */
+.memo-accounts { display: grid; grid-template-columns: 52px minmax(0, 1fr); font-family: var(--font-mono); line-height: 18px; }
+.memo-account { display: contents; }
+.memo-account span:last-child { overflow-wrap: anywhere; }
+.memo-rule { margin: 6px 0; border-top: 1px dashed #8A8358; }
+.memo-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- 메모장 ---------- */
+
+.pad { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: var(--face); }
+.pad-tools { display: flex; gap: 4px; }
+.pad-tools .btn { min-width: 0; padding: 0 10px; }
+.pad-main { flex: 1; min-height: 0; display: flex; gap: 4px; }
+.pad-list { width: 150px; flex: 0 0 150px; overflow-y: auto; background: var(--paper); padding: 2px; display: flex; flex-direction: column; }
+.pad-item { height: 20px; flex: 0 0 20px; padding: 0 6px; text-align: left; background: transparent; border: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: default; }
+.pad-item.is-sel { background: var(--select); color: #FFFFFF; }
+.pad-doc { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--paper); }
+.pad-fixed { padding: 6px 8px; background: #F4F2EC; border-bottom: 1px dashed var(--shade); color: var(--ink-soft); cursor: not-allowed; }
+.pad-text { flex: 1; min-height: 0; padding: 6px 8px; resize: none; border: none; outline: none; background: transparent; font-family: var(--font-mono); line-height: 18px; color: var(--ink); }
+
 
 /* ---------- 창 ---------- */
 

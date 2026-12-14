@@ -113,6 +113,19 @@ export default {
     online: '온라인',
   },
 
+  notepad: {
+    title: '메모장',
+    newMemo: '새 메모',
+    delete: '삭제',
+    deleteConfirm: '「{title}」 메모를 지웁니다.\n지운 메모는 되살릴 수 없습니다.',
+    pin: '바탕화면에 붙이기',
+    unpin: '바탕화면에서 떼기',
+    untitled: '제목 없음',
+    placeholder: '첫 줄이 제목이 됩니다.',
+    readOnly: '계정 정보는 고칠 수 없습니다.',
+    closeMemo: '바탕화면에서 떼기',
+  },
+
   toast: {
     messageArrived: '메시지가 도착했습니다.',
   },

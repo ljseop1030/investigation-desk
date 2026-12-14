@@ -4,7 +4,6 @@ import { useGame } from './GameProvider.jsx';
 import { Icon } from './icons.jsx';
 import { frameOf } from './screen.js';
 import { Window } from './Window.jsx';
-import { PostIt } from './PostIt.jsx';
 import { DesktopIcon } from './DesktopIcon.jsx';
 import { Taskbar } from './Taskbar.jsx';
 
@@ -12,7 +11,7 @@ import { Taskbar } from './Taskbar.jsx';
 // 바탕화면에 무엇을 놓을지는 items가 정한다. Desktop은 배치만 안다.
 //
 // items: { id, label, icon, open? }. open이 없는 것은 눌리기만 하고 아무것도 열지 않는다.
-export function Desktop({ apps, items, status, screen: sc, renderApp, chromeOf, quickLaunch, startMenu }) {
+export function Desktop({ apps, items, status, screen: sc, stickies, renderApp, chromeOf, quickLaunch, startMenu }) {
   const { content } = useGame();
   const [selIcon, setSelIcon] = useState(null);
   const shell = content.terminal.shell;
@@ -72,15 +71,7 @@ export function Desktop({ apps, items, status, screen: sc, renderApp, chromeOf, 
         )}
       </div>
 
-      {sc.notes.map((n) => (
-        <PostIt
-          key={n.id}
-          note={n}
-          z={n.z}
-          onFocus={() => sc.raiseNote(n.id)}
-          onDrag={(r, y) => sc.moveNote(n.id, r, y)}
-        />
-      ))}
+      {stickies}
 
       {sc.wins.map((w) => {
         const app = apps.find((a) => a.id === w.id);

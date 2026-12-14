@@ -6,6 +6,8 @@ import { DeviceNotice } from './DeviceNotice.jsx';
 import { useDialog } from './Dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Toast } from './Toast.jsx';
+import { Notepad } from './Notepad.jsx';
+import { WorkMemo, accountRows } from './WorkMemo.jsx';
 import { useGame } from './GameProvider.jsx';
 import S from './strings.js';
 
@@ -17,10 +19,13 @@ const NOTICE_WIN = { id: '__notice', w: 520, h: 470 };
 // 다만 기다림으로 느껴지면 안 된다. 한 박자면 충분하다.
 const NOTICE_DELAY = 700;
 
+// 메모장. 콘텐츠의 앱이 아니라 단말에 원래 깔린 것이라 UI가 들고 있다.
+const NOTEPAD = { id: 'notepad', title: S.notepad.title, label: S.notepad.title, w: 560, h: 400 };
+
 // 작업표시줄 빠른 실행에 올리는 앱. 시안대로 셋.
 const QUICK = ['polnet', 'db', 'msg'];
 
-export function Shell({ apps, notes, status, terminal, chatAppId, watching, savedScreen, screenRef, onQuit }) {
+export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, savedScreen, screenRef, onQuit }) {
   const ask = useDialog();
   const { authed, content } = useGame();
   const D = S.desktop;
@@ -31,12 +36,14 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
     { id: 'pc', icon: 'pc', label: D.myPc },
     { id: 'trash', icon: 'trash', label: D.trash },
     { id: 'netswitch', icon: 'netswitch', label: D.netSwitch },
-    { id: 'notepad', icon: 'notepad', label: D.notepad },
+    { id: 'notepad', icon: 'notepad', label: D.notepad, app: NOTEPAD },
     ...terminal.shell.files.map((f) => ({ id: f.id, icon: f.icon, label: f.label })),
     ...apps.map((a) => ({ id: a.id, icon: a.id, label: a.label, app: a })),
   ];
 
-  const screen = useScreen({ apps, icons: items, notes, saved: savedScreen });
+  const screen = useScreen({ apps: [...apps, NOTEPAD], icons: items, workMemo, saved: savedScreen });
+  const rows = accountRows(workMemo, apps);
+  const work = screen.memos[0];
   const [chatRequest, setChatRequest] = useState(null);
 
   // 자동 저장이 밖에서 화면 배치를 걷어갈 수 있게 창구를 열어둔다.
@@ -76,7 +83,7 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
     banner: terminal.shell.startBanner,
     groups: [
       apps.map((a) => ({ label: a.label, run: openApp(a) })),
-      [{ label: D.hwpEditor }, { label: D.notepad }],
+      [{ label: D.hwpEditor }, { label: D.notepad, run: openApp(NOTEPAD) }],
       [{ label: D.myDocs }, { label: terminal.shell.share }, { label: D.controlPanel }, { label: D.help }],
       [{ label: D.logoff }, { label: D.shutdown, run: shutdown }],
     ],
@@ -103,16 +110,31 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
   return (
     <>
       <Desktop
-        apps={[...apps, noticeApp]}
+        apps={[...apps, NOTEPAD, noticeApp]}
         items={items}
         status={status}
         screen={screen}
+        stickies={
+          work.pinned && (
+            <WorkMemo
+              work={workMemo}
+              memo={work}
+              rows={rows}
+              onFocus={() => screen.raiseNote(work.id)}
+              onDrag={(r, y) => screen.moveNote(work.id, r, y)}
+              onClose={() => screen.pinMemo(work.id, false)}
+              onOpen={() => screen.open(NOTEPAD)}
+            />
+          )
+        }
         chromeOf={chromeOf}
         quickLaunch={quickLaunch}
         startMenu={startMenu}
         renderApp={(app) =>
           app.id === NOTICE_WIN.id ? (
             <DeviceNotice notice={terminal.deviceNotice} onClose={() => screen.close(NOTICE_WIN.id)} />
+          ) : app.id === NOTEPAD.id ? (
+            <Notepad work={workMemo} rows={rows} screen={screen} />
           ) : (
             <AppFrame app={app} chatRequest={chatRequest} watching={watching} />
           )
