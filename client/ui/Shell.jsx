@@ -6,6 +6,7 @@ import { DeviceNotice } from './DeviceNotice.jsx';
 import { useDialog } from './Dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Toast } from './Toast.jsx';
+import { useGame } from './GameProvider.jsx';
 import S from './strings.js';
 
 // 부팅 직후 뜨는 필수 공지. 앱이 아니라 창만 빌린다.
@@ -21,6 +22,7 @@ const QUICK = ['polnet', 'db', 'msg'];
 
 export function Shell({ apps, notes, status, terminal, chatAppId, watching, savedScreen, screenRef, onQuit }) {
   const ask = useDialog();
+  const { authed, content } = useGame();
   const D = S.desktop;
 
   // 바탕화면에 놓이는 것. 운영체제 물건이 한 열, 업무 앱이 한 열.
@@ -88,6 +90,14 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
           icon: <Icon name={app.id} size={14} className="win-icon" />,
           taskIcon: <Icon name={app.id} size={14} />,
           menu: app.id === chatAppId ? S.window.chatMenu : S.window.menu,
+          status: app.id === chatAppId && authed[app.id] ? (
+            <>
+              <span>{content.systems.msg.audit}</span>
+              <span>
+                {app.private.user} / {S.messenger.online}
+              </span>
+            </>
+          ) : null,
         };
 
   return (

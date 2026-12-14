@@ -597,7 +597,10 @@ pre { margin: 0; }
 
 /* ---------- 메신저 ---------- */
 
-.msg-roster { width: 236px; flex-shrink: 0; display: flex; flex-direction: column; overflow-y: auto; background: var(--paper); border-right: 2px solid var(--face); }
+/* 창 몸통을 채운다. 몸통의 흰 바탕 위에 회색 판을 한 겹 깔고 그 안에 두 칸. */
+.msg { flex: 1; min-width: 0; display: flex; gap: 2px; padding: 2px; background: var(--face); }
+.msg-roster { width: 236px; flex: 0 0 236px; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); }
+.msg-people { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .msg-roster-head { height: 24px; flex: 0 0 24px; display: flex; align-items: center; gap: 4px; padding: 0 6px; font-weight: 700; border-bottom: 1px solid var(--line); }
 .msg-person {
   display: flex;
@@ -646,7 +649,7 @@ pre { margin: 0; }
   border: 1px solid #5A1A0E;
 }
 
-.msg-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--face); padding-left: 2px; }
+.msg-pane { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .msg-head { height: 26px; flex: 0 0 26px; display: flex; align-items: baseline; gap: 8px; padding: 6px 4px 0; }
 .msg-head-name { font-weight: 700; }
 .msg-head-role { color: var(--ink-soft); }
@@ -656,11 +659,12 @@ pre { margin: 0; }
 .msg-who-name { font-weight: 700; color: var(--name-npc); }
 .msg-who.is-mine .msg-who-name { color: var(--name-me); }
 .msg-who-time { color: var(--hint); }
+.msg-group + .msg-group { margin-top: 4px; }
 .msg-unreadmark { margin-left: 4px; color: var(--alert); font-weight: 700; }
 .msg-line { margin: 0 0 6px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-typing { margin: 2px 0 0 12px; color: var(--hint); }
 
-.msg-input { height: 68px; flex: 0 0 68px; display: flex; gap: 4px; margin-top: 2px; }
+.msg-input { height: 68px; flex: 0 0 68px; display: flex; gap: 4px; }
 .msg-input textarea {
   flex: 1;
   min-width: 0;
@@ -675,7 +679,6 @@ pre { margin: 0; }
 .msg-closed {
   height: 68px;
   flex: 0 0 68px;
-  margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: center;

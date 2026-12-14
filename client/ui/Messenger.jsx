@@ -2,20 +2,34 @@ import { useEffect, useRef, useState } from 'react';
 import { TRAIT } from '../../shared/enums.js';
 import { countUnread } from '../../shared/unread.js';
 import S from './strings.js';
-import { fmt } from './format.js';
+import { clock12, fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
-
-const clockStr = (ts) => {
-  const d = new Date(ts);
-  const h = d.getHours();
-  return `${h < 12 ? S.clock.am : S.clock.pm} ${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+import { Glyph } from './icons.jsx';
 
 const has = (c, trait) => (c.traits ?? []).includes(trait);
+const clock = (ts) => clock12(ts, S.clock);
+
+// 같은 사람이 잇달아 한 말은 머리줄 하나 아래에 문단으로 붙인다.
+// 사이가 이만큼 벌어지면 머리줄을 새로 단다. 분 단위 시각이 바뀌는 것보다
+// 대화의 숨이 끊기는 쪽이 기준이다.
+const GROUP_GAP = 3 * 60 * 1000;
+
+const groupLog = (log) => {
+  const out = [];
+  log.forEach((m) => {
+    const g = out.at(-1);
+    if (g && g.me === m.me && m.at - g.last < GROUP_GAP) {
+      g.items.push(m);
+      g.last = m.at;
+    } else out.push({ me: !!m.me, at: m.at, last: m.at, items: [m] });
+  });
+  return out;
+};
 
 export function Messenger({ chatRequest, watching }) {
-  const { content, actions, chats, typing, seenAt, outsider } = useGame();
+  const { content, actions, view, chats, typing, seenAt, outsider } = useGame();
   const T = content.systems.msg;
+  const myName = view.player()?.name || S.messenger.me;
 
   // 최근 연락순. 대화가 없는 사람은 뒤로, 그 안에서는 콘텐츠 순서.
   const lastAt = (cid) => {
@@ -31,8 +45,12 @@ export function Messenger({ chatRequest, watching }) {
   const [active, setActive] = useState(roster[0]?.id);
   const ch = content.characters.find((c) => c.id === active) ?? roster[0];
   const log = chats[ch.id] ?? [];
-  const end = useRef(null);
-  const [text, setText] = useState('');
+  const logBox = useRef(null);
+
+  // 입력 중이던 글은 방마다 따로 둔다. 다른 방을 보고 와도 그대로 있다. (#26-5)
+  const [drafts, setDrafts] = useState({});
+  const text = drafts[ch.id] ?? '';
+  const setText = (v) => setDrafts((d) => ({ ...d, [ch.id]: v }));
 
   // core/view.js와 같은 식. 여기서 세는 이유는 shared/unread.js 머리에 있다.
   const unread = (cid) => countUnread(chats[cid], seenAt[cid] ?? 0);
@@ -55,89 +73,111 @@ export function Messenger({ chatRequest, watching }) {
     actions.markSeen(ch.id);
   }, [actions, ch.id, log.length]);
 
+  // 로그 상자 안에서만 내린다. scrollIntoView는 조상까지 굴려서, overflow가
+  // 막힌 바탕화면이 통째로 밀려 올라가는 일이 있었다. (#26-3)
+  const isTyping = !!typing[ch.id];
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [log.length, typing[ch.id], ch.id]);
+    const box = logBox.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [log.length, isTyping, ch.id]);
 
   const burned = has(ch, TRAIT.BURNABLE) && outsider === 'burned';
   const broadcast = has(ch, TRAIT.BROADCAST);
 
   const submit = () => {
-    if (!text.trim()) return;
-    actions.send(ch.id, text.trim());
+    const t = text.trim();
+    if (!t) return;
+    actions.send(ch.id, t);
     setText('');
   };
 
+  const groups = groupLog(log);
+
   return (
-    <div className="split">
-      <div className="msg-roster">
-        <div className="msg-roster-head">{content.TEAM}</div>
+    <div className="msg">
+      <div className="msg-roster sunken">
+        <div className="msg-roster-head">
+          {Glyph.treeMinus}
+          {content.TEAM} ({roster.length})
+        </div>
 
-        {roster.map((c) => {
-          const n = unread(c.id);
-          const gone = has(c, TRAIT.BURNABLE) && outsider === 'burned';
-          return (
-            <button
-              key={c.id}
-              onClick={() => setActive(c.id)}
-              className={
-                'msg-person' + (active === c.id ? ' is-active' : '') + (n > 0 ? ' has-unread' : '')
-              }
-            >
-              <div className="msg-avatar" style={{ background: c.tint }}>
-                {c.name[0]}
-              </div>
+        <nav className="msg-people">
+          {roster.map((c) => {
+            const n = unread(c.id);
+            const gone = has(c, TRAIT.BURNABLE) && outsider === 'burned';
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-current={active === c.id}
+                onClick={() => setActive(c.id)}
+                className={'msg-person' + (active === c.id ? ' is-active' : '') + (n > 0 ? ' has-unread' : '')}
+              >
+                <span className="msg-avatar" style={{ background: c.tint }} aria-hidden="true">
+                  {c.name[0]}
+                </span>
 
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div className={`msg-person-name${gone ? ' is-gone' : ''}`}>
-                  {c.name} <span className="msg-person-rank">{c.rank}</span>
-                </div>
-                <div className="msg-person-role">{c.role}</div>
-              </div>
+                <span className="msg-person-text">
+                  <span className={`msg-person-name${gone ? ' is-gone' : ''}`}>
+                    {c.name} <span className="msg-person-rank">{c.rank}</span>
+                  </span>
+                  <span className="msg-person-role">{c.role}</span>
+                </span>
 
-              {n > 0 && <span className="msg-badge">{n > 99 ? '99+' : n}</span>}
-            </button>
-          );
-        })}
+                {n > 0 && <span className="msg-badge">{n > 99 ? '99+' : n}</span>}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       <div className="msg-pane">
         <div className="msg-head">
-          <span>
+          <span className="msg-head-name">
             {ch.name} {ch.rank}
           </span>
+          <span className="msg-head-role">{ch.role}</span>
         </div>
 
-        <div className="msg-log">
-          {log.map((m, i) => (
-            <div key={i} className={`msg-row${m.me ? ' is-mine' : ''}`}>
-              {m.me && (
-                <div className="msg-stamp">
-                  {!m.read && <div className="msg-unreadmark">1</div>}
-                  <div>{clockStr(m.at)}</div>
-                </div>
-              )}
-
-              <div className="msg-bubble">{m.text}</div>
-
-              {!m.me && <div className="msg-stamp">{clockStr(m.at)}</div>}
-            </div>
-          ))}
-
-          {typing[ch.id] && (
-            <div className="msg-typing">{fmt(S.messenger.typing, { name: ch.name })}</div>
+        <div className="msg-log sunken" ref={logBox}>
+          {log.length > 0 && (
+            <div className="msg-day">{fmt(S.messenger.started, { time: clock(log[0].at) })}</div>
           )}
-          <div ref={end} />
+
+          {groups.map((g, gi) => {
+            const pending = g.me && g.items.some((m) => !m.read);
+            return (
+              <div key={gi} className="msg-group">
+                <div className={`msg-who${g.me ? ' is-mine' : ''}`}>
+                  <span className="msg-who-name">{g.me ? myName : `${ch.name} ${ch.rank ?? ''}`.trim()}</span>{' '}
+                  <span className="msg-who-time">({clock(g.at)})</span>
+                  {pending && <span className="msg-unreadmark">1</span>}
+                </div>
+                {g.items.map((m, i) => (
+                  <p key={i} className="msg-line">
+                    {m.text}
+                  </p>
+                ))}
+              </div>
+            );
+          })}
+
+          {isTyping && <div className="msg-typing">{fmt(S.messenger.typing, { name: ch.name })}</div>}
         </div>
 
         {burned || broadcast ? (
-          <div className="msg-closed">{burned ? T.burned : T.broadcastOnly}</div>
+          <div className="msg-closed sunken">{burned ? T.burned : T.broadcastOnly}</div>
         ) : (
           <div className="msg-input">
             <textarea
+              className="sunken"
               value={text}
+              aria-label={S.messenger.inputLabel}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
+                // 한글 조합 중의 Enter는 글자를 확정하는 키다. 보내면 마지막 글자가
+                // 한 번 더 따라 나간다. (#26-11)
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   submit();
@@ -145,7 +185,7 @@ export function Messenger({ chatRequest, watching }) {
               }}
               placeholder={S.messenger.inputPlaceholder}
             />
-            <button className="btn msg-send" onClick={submit}>
+            <button type="button" className="btn msg-send" onClick={submit}>
               {S.messenger.send}
             </button>
           </div>

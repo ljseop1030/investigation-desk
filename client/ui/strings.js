@@ -104,8 +104,13 @@ export default {
 
   messenger: {
     inputPlaceholder: '메시지 입력 (Enter 전송)',
+    inputLabel: '메시지 입력',
     send: '전송',
     typing: '{name} 님이 입력 중…',
+    started: '대화 시작 / {time}',
+    me: '나',
+    // 상태 표시줄 오른쪽. 내 상태만 말한다. 상대가 접속 중인지는 단말이 알려주지 않는다.
+    online: '온라인',
   },
 
   toast: {
