@@ -8,7 +8,7 @@ export function DeviceNotice({ notice, onClose }) {
 
   return (
     <div className="notice">
-      <div className="notice-body">
+      <div className="notice-body sunken">
         <div className="doc-title">{notice.title}</div>
         <div className="doc-meta">{notice.from}</div>
 

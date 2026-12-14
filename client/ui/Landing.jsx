@@ -6,14 +6,8 @@ import { useTypewriter } from './typewriter.js';
 // 시작 화면. 이름을 적어야 메뉴가 열린다.
 // 게임 기록·프로필 변경·설정은 아직 기능이 없는 자리다. 눌리기만 한다.
 export function Landing({ terminal, name, setName, hasSave, onContinue, onNew }) {
-  const [line, setLine] = useState(0);
   const [info, setInfo] = useState(false);
   const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    const t = setInterval(() => setLine((n) => (n + 1) % terminal.setupLines.length), 2600);
-    return () => clearInterval(t);
-  }, [terminal.setupLines.length]);
 
   // 이름 없이는 아무 데도 못 간다. 단말이 사용자를 특정하지 못한 상태다.
   const ready = name.trim().length > 0;
@@ -99,9 +93,11 @@ export function Landing({ terminal, name, setName, hasSave, onContinue, onNew })
                   <span className="caret" aria-hidden="true">_</span>
                 </div>
               ) : (
-                <div className={`landing-hint${ready ? '' : ' is-on'}`} aria-live="polite">
-                  {ready ? terminal.setupLines[line] : S.landing.needName}
-                </div>
+                !ready && (
+                  <div className="landing-hint is-on" aria-live="polite">
+                    {S.landing.needName}
+                  </div>
+                )
               )}
             </div>
           </div>

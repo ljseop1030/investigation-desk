@@ -71,7 +71,7 @@ export function Window({ win, frame, focused, icon, menu, status, onFocus, onClo
         </div>
       )}
 
-      <div className="win-body sunken">{children}</div>
+      <div className="win-body">{children}</div>
 
       {status && <div className="win-status sunken">{status}</div>}
 

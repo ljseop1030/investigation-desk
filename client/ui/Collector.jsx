@@ -58,7 +58,7 @@ export function Collector() {
   };
 
   return (
-    <div className="form-pane">
+    <div className="form-pane sunken">
       <button type="button" className="link form-back" onClick={() => setOpen(null)}>
         {S.collector.backToList}
       </button>
@@ -138,7 +138,7 @@ function FormList({ forms, formStates, draft, caseLabel, onOpen }) {
   const T = content.systems.form;
 
   return (
-    <div className="form-pane">
+    <div className="form-pane sunken">
       <div className="form-head">
         <div className="doc-title">{S.collector.listTitle}</div>
         <div className="form-meta">{fmt(T.listSubtitle, { team: content.TEAM })}</div>
@@ -150,6 +150,7 @@ function FormList({ forms, formStates, draft, caseLabel, onOpen }) {
         const st = formStates[f.id] ?? { status: STATUS.DRAFT, marks: null };
         const marks = st.marks ?? { pass: false, bad: [] };
         const done = st.status === STATUS.DONE && marks.pass;
+        const rejected = st.status === STATUS.DONE && !marks.pass;
         const filled = f.fields.filter((x) => (draft[f.id]?.[x.id] ?? '').trim()).length;
 
         const label =
@@ -163,11 +164,11 @@ function FormList({ forms, formStates, draft, caseLabel, onOpen }) {
             key={f.id}
             type="button"
             onClick={() => onOpen(f.id)}
-            className={`form-card${done ? ' is-done' : ''}`}
+            className={`form-card raised${done ? ' is-done' : ''}`}
           >
             <div className="form-card-row">
-              <span>{f.title}</span>
-              <span className={`form-card-status${done ? ' is-ok' : ''}`}>{label}</span>
+              <span className="form-card-title">{f.title}</span>
+              <span className={`form-card-status${done ? ' is-ok' : rejected ? ' is-bad' : ''}`}>{label}</span>
             </div>
             <div className="form-card-sub">{caseLabel(f)}</div>
           </button>

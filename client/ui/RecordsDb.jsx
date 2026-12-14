@@ -47,7 +47,7 @@ export function RecordsDb() {
 
   return (
     <div className="split">
-      <div className="list-pane">
+      <div className="list-pane sunken">
         <div className="list-head">{S.db.allRecords}</div>
 
         {cats.map((cat) => (
@@ -75,7 +75,7 @@ export function RecordsDb() {
       </div>
 
       {doc && (
-        <div className="doc-pane">
+        <div className="doc-pane sunken">
           <div className="doc-title">{doc.title}</div>
           <div className="doc-meta">
             {doc.category} {S.db.categorySuffix}
