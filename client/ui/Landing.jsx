@@ -89,7 +89,7 @@ export function Landing({ terminal, name, setName, hasSave, onContinue, onNew })
                 {item(S.landing.continue, onContinue, ready && hasSave, hasSave ? null : S.landing.noSave)}
                 {item(S.common.newGame, newGame, ready)}
                 {item(S.landing.records, () => {}, ready)}
-                {item(S.landing.about, () => setInfo(true))}
+                {item(S.landing.about, () => setInfo(true), ready)}
               </nav>
 
               {/* 흐름에서 빼서 띄운다. 자리를 예약하면 안 눌렀을 때 아래가 텅 빈다. */}

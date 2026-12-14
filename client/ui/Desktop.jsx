@@ -11,7 +11,7 @@ import { Taskbar } from './Taskbar.jsx';
 // 바탕화면에 무엇을 놓을지는 items가 정한다. Desktop은 배치만 안다.
 //
 // items: { id, label, icon, open? }. open이 없는 것은 눌리기만 하고 아무것도 열지 않는다.
-export function Desktop({ apps, items, status, screen: sc, stickies, renderApp, chromeOf, quickLaunch, startMenu }) {
+export function Desktop({ apps, items, status, screen: sc, stickies, renderApp, chromeOf, quickLaunch, startMenu, onClose }) {
   const { content } = useGame();
   const [selIcon, setSelIcon] = useState(null);
   const shell = content.terminal.shell;
@@ -87,7 +87,10 @@ export function Desktop({ apps, items, status, screen: sc, stickies, renderApp, 
             menu={chrome.menu}
             status={chrome.status}
             onFocus={() => sc.focus(w.id)}
-            onClose={() => sc.close(w.id)}
+            onClose={() => {
+              onClose?.(w.id);
+              sc.close(w.id);
+            }}
             onMin={chrome.fixed ? null : () => sc.minimize(w.id)}
             onMax={chrome.fixed ? null : () => sc.toggleMax(w.id)}
             onDrag={(x, y) => sc.move(w.id, x, y)}

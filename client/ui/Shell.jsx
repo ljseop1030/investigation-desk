@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useScreen } from './screen.js';
 import { Desktop } from './Desktop.jsx';
 import { AppFrame } from './AppFrame.jsx';
@@ -45,6 +45,8 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
   const rows = accountRows(workMemo, apps);
   const work = screen.memos[0];
   const [chatRequest, setChatRequest] = useState(null);
+  // 메신저에 쓰다 만 글. 최소화로는 남고 창을 닫으면 지운다.
+  const chatDrafts = useRef({});
 
   // 자동 저장이 밖에서 화면 배치를 걷어갈 수 있게 창구를 열어둔다.
   // 매 렌더마다 최신 클로저로 갈아끼운다.
@@ -130,13 +132,16 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
         chromeOf={chromeOf}
         quickLaunch={quickLaunch}
         startMenu={startMenu}
+        onClose={(id) => {
+          if (id === chatAppId) chatDrafts.current = {};
+        }}
         renderApp={(app) =>
           app.id === NOTICE_WIN.id ? (
             <DeviceNotice notice={terminal.deviceNotice} onClose={() => screen.close(NOTICE_WIN.id)} />
           ) : app.id === NOTEPAD.id ? (
             <Notepad work={workMemo} rows={rows} screen={screen} />
           ) : (
-            <AppFrame app={app} chatRequest={chatRequest} watching={watching} />
+            <AppFrame app={app} chatRequest={chatRequest} watching={watching} draftStore={chatDrafts} />
           )
         }
       />

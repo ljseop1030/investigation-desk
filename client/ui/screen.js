@@ -49,12 +49,12 @@ const restoreWins = (saved, apps, view) =>
     })
     .filter(Boolean);
 
-// 배치 형식. 바탕화면 격자가 바뀐 판(2)부터 붙였다. 옛 세이브의 아이콘·쪽지 좌표는
-// 새 격자와 겹치므로 버리고 기본 자리에서 시작한다. 창은 좌표 보정만으로 충분하다.
+// 배치 형식. 바탕화면 격자가 바뀐 판(2)부터 붙였다. 형식이 다른 세이브의 화면
+// 배치는 통째로 버리고 기본 자리에서 시작한다. 진행(대화·자료·양식)은 따로라 남는다.
 const LAYOUT = 2;
 
 export function useScreen({ apps, icons: iconDefs, workMemo, saved: raw }) {
-  const saved = raw?.layout === LAYOUT ? raw : { wins: raw?.wins, top: raw?.top };
+  const saved = raw?.layout === LAYOUT ? raw : null;
   const [view, setView] = useState(viewport);
   const [wins, setWins] = useState(() => restoreWins(saved?.wins, apps, viewport()));
   const [top, setTop] = useState(() => saved?.top ?? null);

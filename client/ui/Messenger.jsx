@@ -26,7 +26,7 @@ const groupLog = (log) => {
   return out;
 };
 
-export function Messenger({ chatRequest, watching }) {
+export function Messenger({ chatRequest, watching, draftStore }) {
   const { content, actions, view, chats, typing, seenAt, outsider } = useGame();
   const T = content.systems.msg;
   const myName = view.player()?.name || S.messenger.me;
@@ -48,9 +48,16 @@ export function Messenger({ chatRequest, watching }) {
   const logBox = useRef(null);
 
   // 입력 중이던 글은 방마다 따로 둔다. 다른 방을 보고 와도 그대로 있다. (#26-5)
-  const [drafts, setDrafts] = useState({});
+  // 최소화하면 이 컴포넌트가 내려가므로 글은 창 바깥(draftStore)에 맡긴다.
+  // 창을 닫으면(×) 비운다. Shell이 한다.
+  const [drafts, setDrafts] = useState(() => draftStore?.current ?? {});
   const text = drafts[ch.id] ?? '';
-  const setText = (v) => setDrafts((d) => ({ ...d, [ch.id]: v }));
+  const setText = (v) =>
+    setDrafts((d) => {
+      const next = { ...d, [ch.id]: v };
+      if (draftStore) draftStore.current = next;
+      return next;
+    });
 
   // core/view.js와 같은 식. 여기서 세는 이유는 shared/unread.js 머리에 있다.
   const unread = (cid) => countUnread(chats[cid], seenAt[cid] ?? 0);

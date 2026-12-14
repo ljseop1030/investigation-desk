@@ -30,7 +30,7 @@ export default {
     records: '게임 기록',
     switchProfile: '프로필 변경',
     needName: '이름을 입력하면 시작할 수 있습니다.',
-    credit: '© [스튜디오 이름]',
+    credit: '© 섭퀘스트',
     noSave: '저장된 작업 없음',
     namePlaceholder: '사용자 이름',
     loading: '이전 작업 상태를 불러오는 중…',
