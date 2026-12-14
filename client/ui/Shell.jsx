@@ -11,8 +11,9 @@ import { WorkMemo, accountRows } from './WorkMemo.jsx';
 import { useGame } from './GameProvider.jsx';
 import S from './strings.js';
 
-// 부팅 직후 뜨는 필수 공지. 앱이 아니라 창만 빌린다.
-const NOTICE_WIN = { id: '__notice', w: 520, h: 470 };
+// 부팅 직후 뜨는 필수 공지. 앱이 아니라 창만 빌린다. 대화상자라 가운데에 뜨고,
+// 높이는 마지막 문의처 줄까지 스크롤 없이 들어가게 잡았다.
+const NOTICE_WIN = { id: '__notice', w: 520, h: 550, center: true };
 
 // 바탕화면이 자리를 잡고 나서 뜬다. 즉시 띄우면 부팅이 끝나기도 전에
 // 창부터 있는 꼴이라, 단말이 켜지는 과정으로 읽히지 않는다.
@@ -98,7 +99,8 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
       : {
           icon: <Icon name={app.id} size={14} className="win-icon" />,
           taskIcon: <Icon name={app.id} size={14} />,
-          menu: app.id === chatAppId ? S.window.chatMenu : S.window.menu,
+          // 로그인 창에는 메뉴 막대가 없다. 로그인이 없는 앱(메모장)은 처음부터 있다.
+          menu: !app.private || authed[app.id] ? (app.id === chatAppId ? S.window.chatMenu : S.window.menus[app.id] ?? S.window.menu) : null,
           status: app.id === chatAppId && authed[app.id] ? (
             <>
               <span>{content.systems.msg.audit}</span>

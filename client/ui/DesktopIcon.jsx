@@ -32,7 +32,14 @@ export function DesktopIcon({ app, pos, selected, onSelect, onOpen, onMove }) {
       style={{ left: pos.x, top: pos.y }}
     >
       {app.icon}
-      <span className="icon-label">{app.label}</span>
+      <span className="icon-label">{breakable(app.label)}</span>
     </div>
   );
+}
+
+// 파일 이름은 밑줄 뒤에서 끊길 수 있게 한다. 줄바꿈을 이름에 박지 않는 것은
+// 이름이 바뀌어도(탐색기에서 고치듯) 같은 규칙으로 끊기게 하려는 것.
+function breakable(label) {
+  if (typeof label !== 'string' || !label.includes('_')) return label;
+  return label.split('_').flatMap((part, i) => (i === 0 ? [part] : ['_', <wbr key={i} />, part]));
 }

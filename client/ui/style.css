@@ -167,7 +167,9 @@ pre { margin: 0; }
   border-left: 1px solid var(--shade);
   border-right: 1px solid var(--hi);
   border-bottom: 1px solid var(--hi);
-  box-shadow: inset 1px 1px 0 var(--dark);
+  /* 안쪽 오른쪽·아래의 회색 한 겹. 바깥 흰 테두리는 흰 배경에서 사라지므로
+     이 선이 있어야 어느 배경에서든 네모로 보인다. */
+  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--face);
   padding: 4px 6px;
   outline: none;
 }
@@ -246,7 +248,8 @@ pre { margin: 0; }
   line-height: 15px;
   text-shadow: 1px 1px 0 rgba(0, 0, 0, .85);
   white-space: pre-line;
-  word-break: break-all;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .icon.is-sel .icon-label { background: var(--select); outline: 1px dotted #FFFFFF; text-shadow: none; }
 .icon.is-sel svg { filter: brightness(.75) sepia(1) hue-rotate(185deg) saturate(3); }
@@ -455,8 +458,11 @@ pre { margin: 0; }
   padding-bottom: 8px;
   background: var(--title);
 }
+/* 윈2000처럼 아래에서 위로 눕혀 읽힌다. 세로쓰기에서 한글은 원래 바로 서므로,
+   그대로 180° 돌리면 물구나무선다. 글자를 먼저 옆으로 눕히고(sideways) 돌린다. */
 .start-banner span {
   writing-mode: vertical-rl;
+  text-orientation: sideways;
   transform: rotate(180deg);
   color: #FFFFFF;
   font-weight: 700;
@@ -504,7 +510,7 @@ pre { margin: 0; }
 .split { flex: 1; min-width: 0; display: flex; gap: 2px; padding: 2px; }
 
 .list-pane {
-  width: 180px;
+  width: 200px;
   flex-shrink: 0;
   overflow-y: auto;
   background: var(--paper);
