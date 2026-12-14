@@ -3,7 +3,7 @@ import { useScreen } from './screen.js';
 import { Desktop } from './Desktop.jsx';
 import { AppFrame } from './AppFrame.jsx';
 import { DeviceNotice } from './DeviceNotice.jsx';
-import { DialogHost } from './Dialog.jsx';
+import { useDialog } from './Dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Toast } from './Toast.jsx';
 import S from './strings.js';
@@ -16,8 +16,25 @@ const NOTICE_WIN = { id: '__notice', w: 520, h: 470 };
 // 다만 기다림으로 느껴지면 안 된다. 한 박자면 충분하다.
 const NOTICE_DELAY = 700;
 
-export function Shell({ apps, notes, status, terminal, chatAppId, watching, savedScreen, screenRef, onRestart, onQuit }) {
-  const screen = useScreen({ apps, icons: apps, notes, saved: savedScreen });
+// 작업표시줄 빠른 실행에 올리는 앱. 시안대로 셋.
+const QUICK = ['polnet', 'db', 'msg'];
+
+export function Shell({ apps, notes, status, terminal, chatAppId, watching, savedScreen, screenRef, onQuit }) {
+  const ask = useDialog();
+  const D = S.desktop;
+
+  // 바탕화면에 놓이는 것. 운영체제 물건이 한 열, 업무 앱이 한 열.
+  // open이 없는 것은 아직 기능이 붙지 않은 자리다.
+  const items = [
+    { id: 'pc', icon: 'pc', label: D.myPc },
+    { id: 'trash', icon: 'trash', label: D.trash },
+    { id: 'netswitch', icon: 'netswitch', label: D.netSwitch },
+    { id: 'notepad', icon: 'notepad', label: D.notepad },
+    ...terminal.shell.files.map((f) => ({ id: f.id, icon: f.icon, label: f.label })),
+    ...apps.map((a) => ({ id: a.id, icon: a.id, label: a.label, app: a })),
+  ];
+
+  const screen = useScreen({ apps, icons: items, notes, saved: savedScreen });
   const [chatRequest, setChatRequest] = useState(null);
 
   // 자동 저장이 밖에서 화면 배치를 걷어갈 수 있게 창구를 열어둔다.
@@ -40,25 +57,49 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
     setChatRequest((r) => ({ cid, n: (r?.n ?? 0) + 1 }));
   };
 
+  const shutdown = async () => {
+    if (await ask({ title: D.quitTitle, message: D.quitConfirm, ok: D.quitOk })) onQuit();
+  };
+
+  const openApp = (a) => () => screen.open(a);
+  items.forEach((it) => {
+    if (it.app) it.open = openApp(it.app);
+  });
+
+  const quickLaunch = QUICK.map((id) => apps.find((a) => a.id === id))
+    .filter(Boolean)
+    .map((a) => ({ id: a.id, icon: a.id, label: a.label, open: openApp(a) }));
+
+  const startMenu = {
+    banner: terminal.shell.startBanner,
+    groups: [
+      apps.map((a) => ({ label: a.label, run: openApp(a) })),
+      [{ label: D.hwpEditor }, { label: D.notepad }],
+      [{ label: D.myDocs }, { label: terminal.shell.share }, { label: D.controlPanel }, { label: D.help }],
+      [{ label: D.logoff }, { label: D.shutdown, run: shutdown }],
+    ],
+  };
+
   // 창틀에 다는 것. 공지는 단추가 닫기 하나뿐인 대화상자형 창이다.
   const chromeOf = (app) =>
     app.id === NOTICE_WIN.id
       ? { fixed: true }
       : {
           icon: <Icon name={app.id} size={14} className="win-icon" />,
+          taskIcon: <Icon name={app.id} size={14} />,
           menu: app.id === chatAppId ? S.window.chatMenu : S.window.menu,
         };
 
   return (
-    <DialogHost>
+    <>
       <Desktop
         apps={[...apps, noticeApp]}
-        icons={apps}
+        items={items}
         status={status}
         screen={screen}
-        onRestart={onRestart}
-        onQuit={onQuit}
         chromeOf={chromeOf}
+        quickLaunch={quickLaunch}
+        startMenu={startMenu}
         renderApp={(app) =>
           app.id === NOTICE_WIN.id ? (
             <DeviceNotice notice={terminal.deviceNotice} onClose={() => screen.close(NOTICE_WIN.id)} />
@@ -68,6 +109,6 @@ export function Shell({ apps, notes, status, terminal, chatAppId, watching, save
         }
       />
       <Toast onOpenChat={openChat} />
-    </DialogHost>
+    </>
   );
 }

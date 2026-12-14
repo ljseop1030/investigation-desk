@@ -21,6 +21,7 @@ import { GameProvider } from './ui/GameProvider.jsx';
 import { Boot } from './ui/Boot.jsx';
 import { Landing } from './ui/Landing.jsx';
 import { Shell } from './ui/Shell.jsx';
+import { DialogHost } from './ui/Dialog.jsx';
 
 // 기다림 배속. 아무것도 설정하지 않으면 실제 속도로 돈다.
 // 개발 중에는 .env에 VITE_TEMPO=10을 넣는다. 기본값을 안전한 쪽에 두는 이유는,
@@ -202,19 +203,21 @@ function Game() {
     return <Boot boot={content.terminal.boot} onDone={() => setPhase('desk')} />;
   }
 
+  // 게임 안에서 세이브를 지우는 길은 없다. 처음부터는 랜딩에서만 한다.
   return (
-    <Shell
-      apps={content.apps}
-      notes={content.notes}
-      status={{ assetTag: content.terminal.boot.assetTag, user: name }}
-      terminal={content.terminal}
-      chatAppId={CHAT_APP}
-      watching={watching}
-      savedScreen={saved?.screen}
-      screenRef={screenRef}
-      onRestart={() => restart(name)}
-      onQuit={quit}
-    />
+    <DialogHost>
+      <Shell
+        apps={content.apps}
+        notes={content.notes}
+        status={{ assetTag: content.terminal.boot.assetTag, user: name }}
+        terminal={content.terminal}
+        chatAppId={CHAT_APP}
+        watching={watching}
+        savedScreen={saved?.screen}
+        screenRef={screenRef}
+        onQuit={quit}
+      />
+    </DialogHost>
   );
 }
 
