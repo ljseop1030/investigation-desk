@@ -10,7 +10,8 @@ export const MIN_H = 240;
 
 // 새 창을 계단식으로 놓는 간격. 자리는 '열린 창 개수'가 아니라 '비어 있는 칸'으로 고른다.
 // 개수로 고르면 하나를 닫고 새로 열 때 남은 창과 같은 칸에 겹친다(#26-4).
-const CASCADE = { x: 150, y: 50, dx: 28, dy: 28, slots: 12 };
+// 첫 칸 x는 바탕화면 아이콘 두 줄(오른쪽 끝 192px) 바로 옆. 업무 앱 아이콘을 덮지 않는다.
+const CASCADE = { x: 220, y: 50, dx: 28, dy: 28, slots: 12 };
 
 // 창을 바탕화면 안으로 넣는다. 크기가 먼저, 위치는 그다음.
 export function fit(win, view) {
@@ -33,6 +34,12 @@ export function nextSlot(wins) {
     if (!taken.has(`${x},${y}`)) return { x, y };
   }
   return { x: CASCADE.x, y: CASCADE.y };
+}
+
+// 바탕화면 한가운데. 대화상자형 창(공지)이 쓴다.
+export function centered(win, view) {
+  const areaH = Math.max(0, view.h - TASKBAR_H);
+  return { x: Math.max(0, Math.round((view.w - win.w) / 2)), y: Math.max(0, Math.round((areaH - win.h) / 2)) };
 }
 
 // 최대화된 창이 차지하는 자리.

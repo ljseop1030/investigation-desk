@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fit, nextSlot, maximized, TASKBAR_H } from '../client/ui/geometry.js';
+import { fit, nextSlot, centered, maximized, TASKBAR_H } from '../client/ui/geometry.js';
 
 const VIEW = { w: 1366, h: 768 };
 
@@ -38,6 +38,12 @@ test('새 창 자리는 비어 있는 칸', () => {
   assert.notDeepEqual(a, b);
   // 첫 칸 창을 닫으면 그 칸이 다시 비어서 돌아온다. 남은 창과 겹치지 않는다.
   assert.deepEqual(nextSlot([{ ...b }]), a);
+});
+
+test('가운데 자리는 작업표시줄을 뺀 영역의 한가운데', () => {
+  assert.deepEqual(centered({ w: 520, h: 550 }, VIEW), { x: 423, y: 94 });
+  // 화면보다 크면 왼쪽 위에 붙인다. 크기는 fit이 줄인다.
+  assert.deepEqual(centered({ w: 2000, h: 2000 }, VIEW), { x: 0, y: 0 });
 });
 
 test('최대화는 작업표시줄을 뺀 전체', () => {

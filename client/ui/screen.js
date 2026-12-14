@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { fit, nextSlot, maximized } from './geometry.js';
+import { fit, nextSlot, centered, maximized } from './geometry.js';
 
 // 창 목록·아이콘 위치·메모(근무 메모 쪽지 자리 포함). 게임 진행이 아니라 화면 배치라 core에 두지 않는다.
 // 저장은 하되 progress와 같은 레벨에 두지 않는다. P10에서 진행만 서버로 간다.
@@ -91,7 +91,7 @@ export function useScreen({ apps, icons: iconDefs, workMemo, saved: raw }) {
       if (ws.some((w) => w.id === app.id)) {
         return ws.map((w) => (w.id === app.id ? { ...w, z: maxZ(ws) + 1, min: false } : w));
       }
-      const slot = nextSlot(ws);
+      const slot = app.center ? centered(app, viewRef.current) : nextSlot(ws);
       const win = fit(
         { id: app.id, title: app.title, ...slot, w: app.w, h: app.h, z: maxZ(ws) + 1, min: false, max: false },
         viewRef.current
