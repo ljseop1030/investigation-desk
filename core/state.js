@@ -8,7 +8,10 @@
 //
 // 마이그레이션은 불가능하다. 옛 provided는 불리언이라 어느 자료를 받았는지
 // 모른다. 전부 넣는 것 말고 방법이 없고, 그러면 안 받은 것도 받은 것이 된다.
-export const SAVE_VERSION = 2;
+//
+// 3으로 올려 또 버린다. 페이즈·플래그·K 기록이 생겼는데, 이미 접수된 양식이
+// 어느 답으로 통과했는지, 누구에게서 받아 적었는지는 옛 세이브에 없다.
+export const SAVE_VERSION = 3;
 
 const empty = () => ({
   v: SAVE_VERSION,
@@ -25,6 +28,13 @@ const empty = () => ({
     delivered: [],
     forms: {},        // { [formId]: { values, draft, status, marks } }
     story: { outsider: 'hidden', greeted: false },
+    phase: 1,         // 1부부터
+    flags: [],        // 접수된 양식이 켠 것. ['deepFound']
+
+    // K 기록. 셋 다 한 번 켜지면 꺼지지 않는다. 엔딩 판정이 읽는다.
+    kContacted: false,  // K에게 내가 말을 건 적이 있다
+    kTainted: false,    // 말을 건 뒤, 받은 기록 없는 자료가 양식에 정답으로 들어갔다
+    kExposed: false,    // K가 나타난 뒤, 다른 사람에게 K를 드러냈다
     lastActAt: 0,
     noticesSent: [],  // 이미 도착한 공지 인덱스
   },

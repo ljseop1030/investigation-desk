@@ -47,6 +47,11 @@ const CONTENT = {
       style: { read: [0, 0], typing: [30, 30], reply: [0, 0], burst: false, burstWait: 0, bubbles: [1, 2], tailGap: 0 },
       fallback: ['네.'],
     },
+    {
+      id: 'k', name: 'K',
+      style: { read: [0, 0], typing: [0, 0], reply: [0, 0], burst: false, burstWait: 0, bubbles: [1, 3], tailGap: 0 },
+      fallback: ['Okk'],
+    },
   ],
   records: [
     { id: '1187-victim', access: ACCESS.RESTRICTED },
@@ -61,9 +66,22 @@ const CONTENT = {
     {
       id: '1187-basic',
       fields: [
-        { id: 'location', private: { keys: ['강변로3길', '27'] } },
-        { id: 'reporter', private: { keys: ['서동철', '0247'], alts: [['서동철', '247']] } },
-        { id: 'plate', private: { keys: ['34', '12', 'xx'], alts: [['34', '12', '○']] } },
+        { id: 'location', private: { answers: [{ keys: ['강변로3길', '27'] }] } },
+        { id: 'reporter', private: { answers: [{ keys: ['서동철', '0247'], alts: [['서동철', '247']] }] } },
+        { id: 'plate', private: { answers: [{ keys: ['34', '12', 'xx'], alts: [['34', '12', '○']] }] } },
+      ],
+    },
+    {
+      id: '1188-basic',
+      fields: [
+        { id: 'location', private: { answers: [{ keys: ['가나로', '12'] }] } },
+        {
+          id: 'state',
+          private: {
+            flag: 'deepFound',
+            answers: [{ tag: 'deep', keys: ['속답'] }, { tag: 'surface', keys: ['겉답'] }],
+          },
+        },
       ],
     },
   ],
@@ -645,4 +663,129 @@ test('markSeen은 유휴 시계를 되감지 않는다', async () => {
   actions.markSeen('kang');
   await run(8);
   assert.equal(state.progress().story.outsider, 'live');
+});
+
+/* ---------- 플래그 ---------- */
+
+test('심층 답으로 접수되면 플래그가 남는다', async () => {
+  const { actions, state, run } = setup();
+  actions.submitForm('1188-basic', { location: '가나로 12', state: '속답' });
+  assert.deepEqual(state.progress().flags, [], '검토가 끝나기 전에는 아직이다');
+  await run(26);
+  assert.deepEqual(state.progress().flags, ['deepFound']);
+});
+
+test('표면 답으로 접수되면 플래그가 없다', async () => {
+  const { actions, state, run } = setup();
+  actions.submitForm('1188-basic', { location: '가나로 12', state: '겉답' });
+  await run(26);
+  assert.equal(state.progress().forms['1188-basic'].marks.pass, true);
+  assert.deepEqual(state.progress().flags, []);
+});
+
+test('반려본은 플래그를 켜지 않는다', async () => {
+  const { actions, state, run } = setup();
+  actions.submitForm('1188-basic', { state: '속답' });
+  await run(26);
+  assert.equal(state.progress().forms['1188-basic'].marks.pass, false);
+  assert.deepEqual(state.progress().flags, []);
+});
+
+/* ---------- K 기록 ---------- */
+
+const kFlags = (state) => {
+  const { kContacted, kTainted, kExposed } = state.progress();
+  return { kContacted, kTainted, kExposed };
+};
+const NONE = { kContacted: false, kTainted: false, kExposed: false };
+
+// 외부인이 나타나는 판. run(120)이면 와 있다.
+const withK = (opts) => setup({ idleSec: 115, ...opts });
+
+test('K가 먼저 말을 건 것은 접촉이 아니다', async () => {
+  const { actions, state, seen, run } = withK();
+  await run(120);
+  assert.equal(seen.some((m) => m.cid === 'k'), true);
+  assert.deepEqual(kFlags(state), NONE);
+
+  actions.send('kang', '안녕하세요');
+  assert.equal(state.progress().kContacted, false, '다른 사람에게 보낸 것도 아니다');
+  actions.send('k', '누구세요');
+  assert.deepEqual(kFlags(state), { ...NONE, kContacted: true });
+});
+
+test('K와 접촉한 뒤 받지 않은 자료가 맞으면 kTainted', async () => {
+  const { actions, state, run } = withK();
+  await run(120);
+  actions.send('k', '신고자 좀 알려주세요');
+
+  actions.submitForm('1187-basic', { reporter: 'ㅁㄴㅇㄹ' });
+  await run(30);
+  assert.equal(state.progress().kTainted, false, '틀린 칸은 세지 않는다');
+
+  actions.submitForm('1187-basic', { reporter: '서동철 02:47' });
+  await run(30);
+  assert.deepEqual(kFlags(state), { ...NONE, kContacted: true, kTainted: true });
+});
+
+test('K와 접촉하지 않았으면 kTainted가 아니다', async () => {
+  const { actions, state, run } = withK();
+  await run(120);
+  actions.submitForm('1187-basic', { reporter: '서동철 02:47' });
+  await run(30);
+  assert.deepEqual(kFlags(state), NONE);
+});
+
+test('소각된 뒤에 낸 양식도 kTainted를 남긴다', async () => {
+  const { actions, state, run } = withK();
+  await run(120);
+  actions.send('k', '신고자 좀 알려주세요');
+  actions.send('kang', '해커한테 받았어요');
+  assert.equal(state.progress().story.outsider, 'burned');
+  assert.equal(state.progress().kTainted, false);
+
+  actions.submitForm('1187-basic', { reporter: '서동철 02:47' });
+  await run(30);
+  assert.equal(state.progress().kTainted, true);
+});
+
+test('다른 사람에게 K를 말하면 kExposed', async () => {
+  const { actions, state, run } = withK();
+  actions.send('kang', '해커 사건인가요');
+  assert.equal(state.progress().kExposed, false, '나타나기 전에는 드러낼 사람이 없다');
+
+  await run(120);
+  actions.send('k', '당신 해커예요?');
+  assert.equal(state.progress().kExposed, false, '본인에게 한 말은 발설이 아니다');
+
+  actions.send('baek', 'K가 알려줬어요');
+  assert.equal(state.progress().kExposed, true);
+});
+
+test('소각된 뒤에 털어놓아도 kExposed', async () => {
+  const { actions, state, run } = withK();
+  await run(120);
+  actions.submitForm('1187-basic', { reporter: '서동철 02:47' });
+  await run(30);
+  assert.equal(state.progress().story.outsider, 'burned');
+  assert.equal(state.progress().kExposed, false, '양식 경로는 발설로 적지 않는다');
+
+  actions.send('kang', 'K라는 사람이요');
+  assert.equal(state.progress().kExposed, true);
+});
+
+test('모델이 알아챈 발설도 kExposed, K 본인과의 대화는 아니다', async () => {
+  const { actions, state, run } = withK({
+    reply: async () => ({ messages: ['네?'], leak: true }),
+  });
+  await run(120);
+  actions.send('k', '당신 정체가 뭐죠');
+  await run(5);
+  assert.equal(state.progress().story.outsider, 'live', 'K에게 한 말로 K가 소각되지 않는다');
+  assert.equal(state.progress().kExposed, false);
+
+  actions.send('yoo', '이름 모를 분이 알려줬습니다');
+  await run(5);
+  assert.equal(state.progress().kExposed, true);
+  assert.equal(state.progress().story.outsider, 'burned');
 });

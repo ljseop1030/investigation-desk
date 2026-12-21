@@ -127,6 +127,30 @@ if (!problems.length) {
   }
 }
 
+// 채점은 answers가 없는 칸을 조용히 넘긴다(공개본 때문이다). 그래서 정답을 옛
+// 모양이나 오타로 적으면 그 칸은 아무 답이나 통과한다. 화면으로는 알 수 없다.
+const grading = [];
+
+if (!problems.length) {
+  const { forms } = await import('../content/cases/index.js');
+  forms.forEach((form) =>
+    form.fields.forEach((f) => {
+      const at = `${form.id}.${f.id}`;
+      const { answers, flag } = f.private ?? {};
+      if (!answers?.length) return grading.push(`정답(answers) 없음: ${at}`);
+      if (answers.some((a) => ![a.keys, ...(a.alts ?? [])].every((set) => set?.length))) {
+        grading.push(`빈 정답 조각: ${at}`);
+      }
+      if (answers.some((a) => a.tag && !['deep', 'surface'].includes(a.tag))) {
+        grading.push(`모르는 tag: ${at}`);
+      }
+      if (flag && !answers.some((a) => a.tag === 'deep')) {
+        grading.push(`flag는 있는데 deep 답이 없음: ${at}`);
+      }
+    })
+  );
+}
+
 if (problems.length) {
   console.error('콘텐츠 확인 실패\n');
   problems.forEach((p) => console.error('  ' + p));
@@ -138,6 +162,13 @@ if (wiring.length) {
   console.error('프롬프트 배선 확인 실패\n');
   wiring.forEach((p) => console.error('  ' + p));
   console.error('\n  content/prompt.js의 자료 블록을 확인하십시오.');
+  process.exit(1);
+}
+
+if (grading.length) {
+  console.error('양식 정답 확인 실패\n');
+  grading.forEach((p) => console.error('  ' + p));
+  console.error('\n  content/cases/*/form.js의 private을 확인하십시오.');
   process.exit(1);
 }
 
