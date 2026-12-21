@@ -724,6 +724,75 @@ pre { margin: 0; }
   white-space: pre-wrap;
 }
 
+/* ---------- 인터넷 ----------
+   껍데기는 다른 창과 같은 회색 베벨, 사이트는 흰 바탕에 표와 가는 선. 그 시절
+   웹은 둥근 모서리도 그림자도 없었다. 페이지 안에서 색을 갖는 것은 머리띠뿐이다. */
+
+.web { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--face); }
+.web-tools { flex: 0 0 auto; user-select: none; display: flex; padding: 2px; border-top: 1px solid var(--hi); border-bottom: 1px solid var(--shade); }
+.web-tool { height: 24px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 6px; background: transparent; border: 1px solid transparent; cursor: default; }
+.web-tool:hover:not(:disabled) { border-color: var(--hi) var(--shade) var(--shade) var(--hi); }
+.web-tool:active:not(:disabled) { border-color: var(--shade) var(--hi) var(--hi) var(--shade); }
+.web-tool:disabled { color: var(--shade); text-shadow: 1px 1px 0 var(--hi); }
+.web-tool:disabled svg { filter: grayscale(1); opacity: .45; }
+.web-address { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-top: 1px solid var(--hi); }
+.web-address-label { white-space: nowrap; color: var(--ink-soft); }
+.web-address .field { flex: 1; min-width: 0; height: 22px; padding: 2px 6px; }
+.web-go { min-width: 48px; padding: 0 8px; }
+
+.web-links { flex: 0 0 auto; user-select: none; display: flex; align-items: center; gap: 2px; padding: 1px 4px; border-top: 1px solid var(--shade); box-shadow: inset 0 1px 0 var(--hi); }
+.web-links-label { margin-right: 4px; white-space: nowrap; color: var(--ink-soft); }
+
+.web-page { flex: 1; min-height: 0; margin: 0 2px; overflow-y: auto; background: var(--paper); word-break: keep-all; overflow-wrap: anywhere; }
+.web-status { flex: 0 0 auto; user-select: none; display: flex; gap: 2px; padding: 2px; font-size: var(--fs-small); color: #3A3A3A; }
+.web-status span { height: 18px; line-height: 16px; padding: 0 6px; flex: 1; }
+.web-status .web-zone { flex: 0 0 132px; }
+
+.web-link { display: inline; text-align: left; line-height: 1.6; }
+.web-link.is-seen { color: #5B2A7A; }
+.web-sub { font-size: var(--fs-small); color: var(--ink-soft); }
+
+/* 시작 페이지. 회색 바탕에 한 단 짙은 회색으로 로고와 망 이름만 박혀 있다. */
+.web-page.is-gray { display: flex; background: #C9C6BD; }
+.web-home { margin: auto; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #6E6B62; }
+.web-home svg { margin-bottom: 10px; color: #9C998F; }
+.web-home-network { font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+
+.web-site-head { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; color: #FFFFFF; background: var(--title); }
+.is-board .web-site-head { background: #3F5B4C; }
+.web-site-name { padding: 0; background: none; border: none; color: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.web-site-tag { font-size: var(--fs-small); opacity: .75; }
+.web-site-body { padding: 14px 16px 18px; }
+.web-site-foot { margin: 0 16px; padding: 8px 0 14px; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--ink-soft); }
+.web-list-title { padding-bottom: 6px; font-size: var(--fs-doc-title); font-weight: 700; border-bottom: 1px solid var(--shade); }
+
+.web-news { padding: 10px 0; border-bottom: 1px dotted var(--shade); }
+.web-news .link { font-size: var(--fs-doc-title); font-weight: 700; }
+.web-section { color: var(--ink-soft); }
+.web-lead { margin: 3px 0; line-height: 1.7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.web-board { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.web-board th { padding: 5px 4px; background: var(--panel); border-bottom: 1px solid var(--shade); font-size: var(--fs-small); }
+.web-board td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); font-size: var(--fs-small); color: var(--ink-soft); }
+.web-board td.is-title { text-align: left; font-size: var(--fs-body); }
+.web-board .is-no { width: 52px; }
+.web-board .is-who, .web-board .is-date, .web-board .is-views { width: 48px; }
+.web-count { margin-left: 4px; font-size: var(--fs-small); color: var(--alert); }
+
+.web-post-title { font-size: 15px; font-weight: 700; line-height: 1.5; }
+.web-comments { margin-top: 20px; border-top: 1px solid var(--shade); }
+.web-comments-head { padding: 6px 8px; font-weight: 700; background: var(--panel); border-bottom: 1px solid var(--line); }
+.web-comment { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px; padding: 6px 8px; line-height: 1.6; border-bottom: 1px dotted var(--shade); }
+.web-comment-who { font-weight: 700; }
+.web-comment .web-sub { line-height: inherit; }
+.web-tolist { margin-top: 12px; text-align: right; }
+.web-missing { padding: 20px 0; text-align: center; color: var(--ink-soft); }
+
+.web-blocked { margin: auto; padding: 20px; text-align: center; line-height: 1.8; color: #A80000; }
+.web-blocked-title { margin-bottom: 8px; font-size: 20px; font-weight: 700; }
+.web-blocked-url { margin-top: 4px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.web-blocked-note { margin-top: 20px; font-size: var(--fs-small); color: var(--ink-soft); }
+
 /* ---------- 단말 공지 ---------- */
 
 .notice { width: 100%; display: flex; flex-direction: column; background: var(--face); }

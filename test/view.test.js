@@ -11,6 +11,11 @@ const CONTENT = {
     { id: 'missing-one', access: ACCESS.UNREGISTERED, provider: 'yoo', private: { body: '감식결과' } },
     { id: 'held-one', access: ACCESS.NONE, provider: 'kang', private: { body: '접수시각 02:47' } },
   ],
+  posts: [
+    { id: 'now', phase: 1 },
+    { id: 'flagged', phase: 1, requires: ['deepFound'] },
+    { id: 'later', phase: 2 },
+  ],
 };
 
 const setup = () => {
@@ -157,4 +162,14 @@ test('외부인 상태', () => {
   assert.equal(view.outsider(), 'hidden');
   p.story.outsider = 'burned';
   assert.equal(view.outsider(), 'burned');
+});
+
+test('글은 페이즈와 플래그가 맞아야 보인다', () => {
+  const { view, p } = setup();
+  const ids = () => view.posts().map((x) => x.id);
+  assert.deepEqual(ids(), ['now']);
+  p.flags.push('deepFound');
+  assert.deepEqual(ids(), ['now', 'flagged']);
+  p.phase = 2;
+  assert.deepEqual(ids(), ['now', 'flagged', 'later']);
 });

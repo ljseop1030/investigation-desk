@@ -72,5 +72,14 @@ export function createView({ state, content }) {
 
     form: (formId) => clone(p().forms[formId] ?? null),
     outsider: () => p().story.outsider,
+
+    webOpen: () => !!p().webOpen,
+
+    // 뉴스와 게시판 글. 아직 때가 아니거나 플래그가 모자란 글은 없는 글이다.
+    // 화면이 목록에서만 거르면 주소를 직접 쳐서 열 수 있다.
+    posts: () =>
+      (content.posts ?? []).filter(
+        (x) => x.phase <= p().phase && (x.requires ?? []).every((f) => p().flags.includes(f))
+      ),
   };
 }

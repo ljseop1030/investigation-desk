@@ -30,10 +30,12 @@ test('저장본이 없으면 빈 상태', () => {
   const s = createState();
   assert.equal(s.get().v, SAVE_VERSION);
   assert.deepEqual(s.progress().unlocked, []);
+  assert.equal(s.progress().phase, 1);
+  assert.deepEqual(s.progress().flags, []);
 });
 
 test('버전이 다르면 이어 쓰지 않는다', () => {
-  const s = createState({ v: 999, progress: { unlocked: ['1187-victim'] } });
+  const s = createState({ v: SAVE_VERSION - 1, progress: { unlocked: ['1187-victim'] } });
   assert.deepEqual(s.progress().unlocked, []);
 });
 

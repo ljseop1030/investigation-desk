@@ -5,6 +5,7 @@ export function createActions({ content, state, scheduler, events, rules, clock,
   const charById = new Map(content.characters.map((c) => [c.id, c]));
   const formById = new Map(content.forms.map((f) => [f.id, f]));
   const p = () => state.progress();
+  const burnId = content.story.leak.burns;
 
   const has = (c, trait) => (c.traits || []).includes(trait);
 
@@ -24,7 +25,7 @@ export function createActions({ content, state, scheduler, events, rules, clock,
   function send(cid, text) {
     const c = charById.get(cid);
     if (!c || has(c, TRAIT.BROADCAST)) return;
-    if (p().story.outsider === 'burned' && cid === content.story.leak.burns) return;
+    if (p().story.outsider === 'burned' && cid === burnId) return;
 
     const now = clock.now();
     state.touch(now);
@@ -32,7 +33,8 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     (p().pending[cid] ||= []).push(text);
     events.emit('message', { cid, me: true, text, at: now });
 
-    if (story.leaksInMessage(cid, text)) burn('message');
+    if (cid === burnId) p().kContacted = true;
+    if (story.leaksInMessage(cid, text)) expose();
 
     // 이미 답장이 잡혀 있으면 처음부터 다시 재지 않는다.
     const queued = scheduler.pending().find((e) => e.kind === 'reply' && e.cid === cid);
@@ -115,9 +117,16 @@ export function createActions({ content, state, scheduler, events, rules, clock,
 
   /* ---------- 이야기 분기 ---------- */
 
+  // 메신저에서 발설. 기록을 burn 안에 두지 않는 이유는 burn이 외부인이 살아
+  // 있을 때만 돌기 때문이다. 이미 소각된 뒤에 털어놓은 것도 발설이다.
+  // 나타나기 전의 말은 세지 않는다. 드러낼 사람이 아직 없다.
+  function expose() {
+    if (p().story.outsider !== 'hidden') p().kExposed = true;
+    burn('message');
+  }
+
   function burn(how) {
     if (p().story.outsider !== 'live') return;
-    const burnId = content.story.leak.burns;
     p().story.outsider = 'burned';
     scheduler.cancel((e) => e.cid === burnId);
     events.emit('character:burned', { cid: burnId });
@@ -127,6 +136,25 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     scheduler.cancel((e) => e.kind === 'reply' && e.cid === by);
     p().pending[by] = [];
     lines.forEach((l) => arrive(by, l.text, l.at, { last: l.last }));
+  }
+
+  // 서무가 인터넷 권한을 풀어 주며 먼저 연락한다. 한 번만.
+  // 그 사람의 답장이 오가는 중이면 기다린다. 말풍선이 섞인다.
+  function openWeb(now) {
+    if (p().webNoticed) return;
+    const accepted = Object.values(p().forms).filter((f) => f.marks?.pass).length;
+    if (!story.webDue(accepted)) return;
+
+    const { by, lines, at } = story.webNotice(now);
+    const busy = p().working[by] ||
+      scheduler.has((e) => e.cid === by && (e.kind === 'reply' || e.kind === 'push'));
+    if (busy) return;
+
+    p().webNoticed = true;
+    chat.bubbleTimes(charById.get(by).style, lines, at).forEach((b, i) => {
+      const last = i === lines.length - 1;
+      arrive(by, b.text, b.at, { lead: b.lead, last, opensWeb: last });
+    });
   }
 
   function summonOutsider() {
@@ -150,6 +178,12 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     push(e) {
       log(e.cid).push({ me: false, text: e.text, at: e.at });
       events.emit('message', { cid: e.cid, me: false, text: e.text, at: e.at, last: e.last });
+
+      // 말이 다 도착한 순간에 열린다. 먼저 열리면 연락이 뒷북이 된다.
+      if (e.opensWeb) {
+        p().webOpen = true;
+        events.emit('web:opened', {});
+      }
     },
 
     notice(e) {
@@ -172,12 +206,20 @@ export function createActions({ content, state, scheduler, events, rules, clock,
       const entry = p().forms[e.formId];
       entry.marks = forms.grade(form, entry.values);
       entry.status = 'done';
+
+      // 플래그는 접수된 보고서만 켠다. 반려본은 고쳐 낼 수 있어서 남는 기록이 아니다.
+      // 알리기 전에 적는다. 이 이벤트로 다시 그리는 화면이 플래그를 읽는다.
+      if (entry.marks.pass) p().flags = [...new Set([...p().flags, ...entry.marks.flags])];
       events.emit('form:graded', { formId: e.formId, ...entry.marks });
 
       const leaked = story.leaksInReport(
         e.formId, entry.values, p().delivered, entry.marks.bad
       );
-      if (leaked) burn('report');
+      if (leaked) {
+        // expose와 같은 이유로 burn 밖에서 적는다.
+        if (p().kContacted) p().kTainted = true;
+        burn('report');
+      }
     },
 
     reply(e) { void replyTurn(e.cid); },
@@ -213,7 +255,8 @@ export function createActions({ content, state, scheduler, events, rules, clock,
 
     p().working[cid] = false;
 
-    if (out.leak) burn('message');
+    // 외부인 본인과의 대화는 발설이 아니다. leaksInMessage와 같은 규칙.
+    if (out.leak && cid !== burnId) expose();
     if (out.ghost || !out.messages?.length) return;
 
     const texts = out.messages.slice(0, c.style.bubbles[1]);
@@ -285,6 +328,7 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     const now = clock.now();
     if (chatOpen()) {
       if (story.outsiderDue(p().lastActAt, now)) summonOutsider();
+      openWeb(now);
       scheduleNotice(now);
     }
     syncTyping(now);

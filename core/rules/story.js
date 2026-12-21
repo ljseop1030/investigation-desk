@@ -68,6 +68,16 @@ export function createStoryRules(story, characters, opts = {}) {
       return schedule(story.outsiderAppears.lines, now, story.outsiderAppears.lineGapSec, pick, beat);
     },
 
+    // 인터넷 권한. 접수된 양식 수로 연다. 어느 사건부터 했는지는 보지 않는다.
+    webDue(accepted) {
+      return !!story.webOpens && accepted >= story.webOpens.afterAccepted;
+    },
+
+    webNotice(now) {
+      const { by, lines, delaySec } = story.webOpens;
+      return { by, lines, at: now + wait(pick(delaySec)) };
+    },
+
     confrontLines(how, now) {
       const c = story.leak.confront;
       const lines = how === 'report' ? c.byReport : c.byMessage;

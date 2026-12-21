@@ -21,18 +21,17 @@ const ART = {
       <path d="M11.5 12 V26 M16 12 V26 M20.5 12 V26" stroke="#6e6b62" />
     </g>
   ),
-  netswitch: (
-    <g shapeRendering="crispEdges">
-      <rect x="2.5" y="5.5" width="14" height="11" fill="#c9c6bd" stroke="#1f1f1f" />
-      <rect x="4.5" y="7.5" width="10" height="7" fill="#2f5f8f" stroke="#1f1f1f" />
-      <rect x="15.5" y="15.5" width="14" height="11" fill="#c9c6bd" stroke="#1f1f1f" />
-      <rect x="17.5" y="17.5" width="10" height="7" fill="#b8763a" stroke="#1f1f1f" />
+  // 경위선만 있는 지구본. 그 시절 인터넷 아이콘은 다 이랬다.
+  web: (
+    <g>
+      <circle cx="16" cy="16" r="12.5" fill="#2f7fb8" stroke="#1f1f1f" />
       <path
-        d="M7 19 V23 H12 M10 21 L12 23 L10 25 M25 13 V9 H20 M22 7 L20 9 L22 11"
-        stroke="#1f1f1f"
+        d="M16 3.5 V28.5 M3.5 16 H28.5 M5.8 9 H26.2 M5.8 23 H26.2"
+        stroke="#d9ecf7"
         fill="none"
-        shapeRendering="auto"
       />
+      <ellipse cx="16" cy="16" rx="6.5" ry="12.5" fill="none" stroke="#d9ecf7" />
+      <circle cx="16" cy="16" r="12.5" fill="none" stroke="#1f1f1f" />
     </g>
   ),
   notepad: (
@@ -115,6 +114,13 @@ const ART = {
 
 // 16px 이하에서는 세부를 덜고 선을 굵게 그린다. 32px 그림을 줄이면 선이 사라진다.
 const SMALL = {
+  web: (
+    <g>
+      <circle cx="16" cy="16" r="12.5" fill="#2f7fb8" stroke="#1f1f1f" strokeWidth="2" />
+      <path d="M16 4 V28 M4 16 H28" stroke="#d9ecf7" strokeWidth="2" />
+      <ellipse cx="16" cy="16" rx="6" ry="12" fill="none" stroke="#d9ecf7" strokeWidth="2" />
+    </g>
+  ),
   polnet: (
     <g>
       <path
@@ -177,6 +183,23 @@ export function Icon({ name, size = 32, className }) {
   return (
     <svg className={className} viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
       {art}
+    </svg>
+  );
+}
+
+// 기관 로고. 바탕화면과 인터넷 시작 페이지가 같은 것을 쓴다. 색은 놓인 자리가 정한다.
+export function Emblem({ size }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
+      <circle cx="110" cy="110" r="104" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="110" cy="110" r="92" fill="none" stroke="currentColor" strokeWidth="1" />
+      <path d="M110 42 L160 60 V104 C160 136 138 158 110 168 C82 158 60 136 60 104 V60 Z" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M110 70 V150 M76 100 H144 M84 76 L136 130 M136 76 L84 130" stroke="currentColor" strokeWidth="1" />
+      <circle cx="110" cy="70" r="4" fill="currentColor" />
+      <circle cx="76" cy="100" r="4" fill="currentColor" />
+      <circle cx="144" cy="100" r="4" fill="currentColor" />
+      <circle cx="110" cy="150" r="4" fill="currentColor" />
+      <circle cx="110" cy="103" r="6" fill="currentColor" />
     </svg>
   );
 }
@@ -252,6 +275,47 @@ export const Glyph = {
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M2 6 H5 L9 2.5 V13.5 L5 10 H2 Z" fill="#d4d0c8" stroke="#000000" />
       <path d="M11 5.5 C12.3 6.8 12.3 9.2 11 10.5 M12.8 3.8 C15 6 15 10 12.8 12.2" stroke="#000000" fill="none" />
+    </svg>
+  ),
+  // 인터넷 창 도구 모음. 못 쓰는 단추는 CSS가 회색으로 죽인다.
+  webBack: (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 2.5 L2.5 8 L8 13.5 V10 H13.5 V6 H8 Z" fill="#3f8f5f" stroke="#1f1f1f" />
+    </svg>
+  ),
+  webForward: (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 2.5 L13.5 8 L8 13.5 V10 H2.5 V6 H8 Z" fill="#3f8f5f" stroke="#1f1f1f" />
+    </svg>
+  ),
+  webRefresh: (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 1.5 H10 L12.5 4 V14.5 H3.5 Z" fill="#ffffff" stroke="#1f1f1f" />
+      <path d="M10.2 7.6 A2.8 2.8 0 1 0 10.6 10.4 M10.8 5.6 V8 H8.4" fill="none" stroke="#3f8f5f" strokeWidth="1.4" />
+    </svg>
+  ),
+  webHome: (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 7.5 V14.5 H12.5 V7.5" fill="#f2efe2" stroke="#1f1f1f" />
+      <path d="M1.5 8.5 L8 2 L14.5 8.5 Z" fill="#b8463a" stroke="#1f1f1f" />
+      <rect x="6.5" y="10.5" width="3" height="4" fill="#8fa6be" stroke="#1f1f1f" />
+    </svg>
+  ),
+  // 즐겨찾기 줄의 사이트 아이콘. 이름은 콘텐츠의 layout을 따른다.
+  siteNews: (
+    <svg width="16" height="16" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" fill="#ffffff" stroke="#1f1f1f" />
+      <rect x="3" y="4" width="10" height="2" fill="#0a246a" />
+      <rect x="3" y="8" width="4" height="4" fill="#9c998f" />
+      <path d="M9 8.5 H13 M9 10.5 H13" stroke="#8a877c" />
+    </svg>
+  ),
+  siteBoard: (
+    <svg width="16" height="16" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" fill="#3f5b4c" stroke="#1f1f1f" />
+      <rect x="3" y="4" width="4" height="5" fill="#ffffff" />
+      <rect x="9" y="4" width="4" height="3" fill="#efe7b0" />
+      <rect x="9" y="9" width="4" height="3" fill="#ffffff" />
     </svg>
   ),
   // 대화상자 아이콘. 경고는 노란 삼각형, 질문은 파란 원.

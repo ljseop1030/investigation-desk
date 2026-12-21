@@ -31,15 +31,18 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
   const { authed, content } = useGame();
   const D = S.desktop;
 
+  const iconOf = (a) => ({ id: a.id, icon: a.id, label: a.label, app: a });
+
   // 바탕화면에 놓이는 것. 운영체제 물건이 한 열, 업무 앱이 한 열.
+  // 인터넷은 계정 없이 단말에 딸린 것이라 앞 열에 놓는다.
   // open이 없는 것은 아직 기능이 붙지 않은 자리다.
   const items = [
     { id: 'pc', icon: 'pc', label: D.myPc },
     { id: 'trash', icon: 'trash', label: D.trash },
-    { id: 'netswitch', icon: 'netswitch', label: D.netSwitch },
+    ...apps.filter((a) => !a.private).map(iconOf),
     { id: 'notepad', icon: 'notepad', label: D.notepad, app: NOTEPAD },
     ...terminal.shell.files.map((f) => ({ id: f.id, icon: f.icon, label: f.label })),
-    ...apps.map((a) => ({ id: a.id, icon: a.id, label: a.label, app: a })),
+    ...apps.filter((a) => a.private).map(iconOf),
   ];
 
   const screen = useScreen({ apps: [...apps, NOTEPAD], icons: items, workMemo, saved: savedScreen });
@@ -48,6 +51,8 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
   const [chatRequest, setChatRequest] = useState(null);
   // 메신저에 쓰다 만 글. 최소화로는 남고 창을 닫으면 지운다.
   const chatDrafts = useRef({});
+  // 인터넷 창의 방문 기록. 같은 규칙이다.
+  const webNav = useRef(null);
 
   // 자동 저장이 밖에서 화면 배치를 걷어갈 수 있게 창구를 열어둔다.
   // 매 렌더마다 최신 클로저로 갈아끼운다.
@@ -136,6 +141,7 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
         startMenu={startMenu}
         onClose={(id) => {
           if (id === chatAppId) chatDrafts.current = {};
+          if (id === 'web') webNav.current = null;
         }}
         renderApp={(app) =>
           app.id === NOTICE_WIN.id ? (
@@ -143,7 +149,7 @@ export function Shell({ apps, workMemo, status, terminal, chatAppId, watching, s
           ) : app.id === NOTEPAD.id ? (
             <Notepad work={workMemo} rows={rows} screen={screen} />
           ) : (
-            <AppFrame app={app} chatRequest={chatRequest} watching={watching} draftStore={chatDrafts} />
+            <AppFrame app={app} chatRequest={chatRequest} watching={watching} draftStore={chatDrafts} webStore={webNav} />
           )
         }
       />
