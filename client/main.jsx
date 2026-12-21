@@ -64,7 +64,8 @@ const saved = storage.load();
 const hasSave = saved?.v === SAVE_VERSION;
 
 const state = createState(saved);
-const scheduler = createScheduler(clock, saved?.scheduler ?? []);
+// 진행을 버렸으면 예약도 버린다. 옛 채점 예약이 빈 진행 위에서 만기되면 터진다.
+const scheduler = createScheduler(clock, hasSave ? saved.scheduler ?? [] : []);
 
 const view = createView({ state, content });
 const events = createEvents();
