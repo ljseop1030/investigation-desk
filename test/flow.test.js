@@ -109,7 +109,7 @@ const CONTENT = {
 // 답장을 기다리는 것도 '아무것도 안 하는' 상태라, 그냥 두면 K가 나타나 말풍선이 섞인다.
 // onboarding·notices는 픽스처에서 붙였다 뗀다. 늘 켜두면 다른 테스트의
 // 말풍선에 섞인다.
-const setup = ({ reply, idleSec = 999999, login = true, onboarding = null, notices = null } = {}) => {
+const setup = ({ reply, idleSec = 999999, login = true, onboarding = null, notices = null, webOpens, saved } = {}) => {
   const content = {
     ...CONTENT,
     characters: CONTENT.characters.map((c) =>
@@ -117,13 +117,14 @@ const setup = ({ reply, idleSec = 999999, login = true, onboarding = null, notic
     ),
     story: {
       ...CONTENT.story,
+      webOpens,
       outsiderAppears: { ...CONTENT.story.outsiderAppears, afterIdleSec: idleSec },
     },
   };
 
   const clock = fakeClock(0);
-  const scheduler = createScheduler(clock);
-  const state = createState();
+  const scheduler = createScheduler(clock, saved?.scheduler);
+  const state = createState(saved);
   const view = createView({ state, content });
   const events = createEvents();
   const seen = [];
@@ -788,4 +789,65 @@ test('모델이 알아챈 발설도 kExposed, K 본인과의 대화는 아니다
   await run(5);
   assert.equal(state.progress().kExposed, true);
   assert.equal(state.progress().story.outsider, 'burned');
+});
+
+/* ---------- 인터넷 권한 ---------- */
+
+const WEB = { by: 'baek', afterAccepted: 2, delaySec: [20, 45], lines: ['막혀 있었네요', '풀어 드렸어요'] };
+const PASS_1187 = { location: '강변로3길 27', reporter: '서동철 02:47', plate: '34가 12XX' };
+const PASS_1188 = { location: '가나로 12', state: '겉답' };
+
+test('양식 두 건이 접수되면 서무가 연락하고 인터넷이 열린다', async () => {
+  const { actions, state, view, events, seen, run } = setup({ webOpens: WEB });
+  let opened = 0;
+  events.on('web:opened', () => opened++);
+
+  actions.submitForm('1187-basic', PASS_1187);
+  await run(120);
+  assert.equal(replies(seen).length, 0, '한 건으로는 오지 않는다');
+
+  actions.submitForm('1188-basic', PASS_1188);
+  await run(30);   // 검토 25초. 연락은 접수 20초 뒤부터
+  assert.equal(state.progress().webNoticed, true);
+  assert.equal(view.webOpen(), false, '말이 도착하기 전에는 아직 닫혀 있다');
+
+  await run(60);
+  assert.deepEqual(replies(seen).map((m) => m.text), WEB.lines);
+  assert.equal(view.webOpen(), true);
+
+  await run(300);
+  assert.equal(replies(seen).length, WEB.lines.length, '한 번만 온다');
+  assert.equal(opened, 1);
+});
+
+test('반려된 양식은 세지 않는다', async () => {
+  const { actions, state, run } = setup({ webOpens: WEB });
+  actions.submitForm('1187-basic', PASS_1187);
+  actions.submitForm('1188-basic', { state: '겉답' });
+  await run(120);
+  assert.equal(state.progress().webNoticed, false);
+});
+
+test('서무와 말이 오가는 중이면 답장이 끝난 뒤에 온다', async () => {
+  const { actions, seen, run } = setup({ webOpens: WEB, reply: async () => ({ messages: ['네네!'] }) });
+  actions.submitForm('1187-basic', PASS_1187);
+  actions.submitForm('1188-basic', PASS_1188);
+  await run(24);
+  actions.send('baek', '질문 있어요');   // 읽기 4 + 답장 15초
+  await run(120);
+  assert.deepEqual(replies(seen).map((m) => m.text), ['네네!', ...WEB.lines]);
+});
+
+test('연락이 잡힌 채 껐다 켜도 이어서 열린다', async () => {
+  const { actions, state, scheduler, run } = setup({ webOpens: WEB });
+  actions.submitForm('1187-basic', PASS_1187);
+  actions.submitForm('1188-basic', PASS_1188);
+  await run(30);
+  const saved = JSON.parse(JSON.stringify(state.snapshot(scheduler.pending())));
+  assert.equal(saved.progress.webOpen, false);
+
+  const next = setup({ webOpens: WEB, saved });
+  await next.run(60);
+  assert.equal(next.view.webOpen(), true);
+  assert.deepEqual(replies(next.seen).map((m) => m.text), WEB.lines, '다시 처음부터 오지 않는다');
 });

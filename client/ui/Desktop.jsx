@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fmt } from './format.js';
 import { useGame } from './GameProvider.jsx';
-import { Icon } from './icons.jsx';
+import { Emblem, Icon } from './icons.jsx';
 import { frameOf } from './screen.js';
 import { Window } from './Window.jsx';
 import { DesktopIcon } from './DesktopIcon.jsx';
@@ -29,17 +29,7 @@ export function Desktop({ apps, items, status, screen: sc, stickies, renderApp, 
       </svg>
 
       <div className="desk-mark" aria-hidden="true">
-        <svg width="220" height="220" viewBox="0 0 220 220">
-          <circle cx="110" cy="110" r="104" fill="none" stroke="#ffffff" strokeWidth="1.5" />
-          <circle cx="110" cy="110" r="92" fill="none" stroke="#ffffff" strokeWidth="1" />
-          <path d="M110 42 L160 60 V104 C160 136 138 158 110 168 C82 158 60 136 60 104 V60 Z" fill="none" stroke="#ffffff" strokeWidth="2" />
-          <path d="M110 70 V150 M76 100 H144 M84 76 L136 130 M136 76 L84 130" stroke="#ffffff" strokeWidth="1" />
-          <circle cx="110" cy="70" r="4" fill="#ffffff" />
-          <circle cx="76" cy="100" r="4" fill="#ffffff" />
-          <circle cx="144" cy="100" r="4" fill="#ffffff" />
-          <circle cx="110" cy="150" r="4" fill="#ffffff" />
-          <circle cx="110" cy="103" r="6" fill="#ffffff" />
-        </svg>
+        <Emblem size={220} />
         <div className="desk-mark-text">
           {shell.watermark.map((l) => (
             <span key={l}>{l}</span>

@@ -31,6 +31,7 @@ export function GameProvider({ actions, view, events, content, watching, childre
   const [typing, setTyping] = useState({});
   const [seenAt, setSeenAt] = useState(() => view.seenAt());
   const [outsider, setOutsider] = useState(() => view.outsider());
+  const [webOpen, setWebOpen] = useState(() => view.webOpen());
   const timer = useRef(null);
 
   const notify = useCallback((t) => {
@@ -102,6 +103,9 @@ export function GameProvider({ actions, view, events, content, watching, childre
         notify({ kind: 'sys', text: T.msg.contactNotFound });
       }),
 
+      // 알림은 따로 띄우지 않는다. 풀었다는 말이 메신저로 방금 왔다.
+      events.on('web:opened', () => setWebOpen(true)),
+
       events.on('app:authed', ({ appId }) =>
         setAuthed((a) => ({ ...a, [appId]: true }))),
     ];
@@ -113,10 +117,10 @@ export function GameProvider({ actions, view, events, content, watching, childre
     () => ({
       actions, view, content,
       authed, recordStates, formStates,
-      chats, typing, seenAt, outsider,
+      chats, typing, seenAt, outsider, webOpen,
       toast, notify, dismissToast,
     }),
-    [actions, view, content, authed, recordStates, formStates, chats, typing, seenAt, outsider, toast, notify, dismissToast]
+    [actions, view, content, authed, recordStates, formStates, chats, typing, seenAt, outsider, webOpen, toast, notify, dismissToast]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -35,6 +35,9 @@ const empty = () => ({
     kContacted: false,  // K에게 내가 말을 건 적이 있다
     kTainted: false,    // 말을 건 뒤, 받은 기록 없는 자료가 양식에 정답으로 들어갔다
     kExposed: false,    // K가 나타난 뒤, 다른 사람에게 K를 드러냈다
+
+    webNoticed: false,  // 인터넷을 풀었다는 연락이 잡혔다. 두 번 오지 않게
+    webOpen: false,     // 그 연락이 다 도착해 실제로 열렸다
     lastActAt: 0,
     noticesSent: [],  // 이미 도착한 공지 인덱스
   },

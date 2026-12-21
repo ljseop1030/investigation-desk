@@ -25,12 +25,14 @@ const CLIENT_FILES = [
   // 둔 파일이라, 빠지면 records.js와 characters/*.js가 한꺼번에 못 읽힌다.
   'enums.js',
   'notices.js',
+  'posts.js',
   'story.js',
   'screen/apps.js',
   'screen/notes.js',
   'screen/systems.js',
   'screen/org.js',
   'screen/terminal.js',
+  'screen/web.js',
 ];
 
 // functions/api/chat.js가 읽는다. 클라이언트에는 이것들을 가리키는 줄이 한
@@ -151,6 +153,39 @@ if (!problems.length) {
   );
 }
 
+// 인터넷 글. 틀려도 오류가 나지 않고 글만 안 보이는 것들이다.
+const web = [];
+
+if (!problems.length) {
+  const { forms } = await import('../content/cases/index.js');
+  const { default: posts } = await import('../content/posts.js');
+  const { default: site } = await import('../content/screen/web.js');
+  const { default: story } = await import('../content/story.js');
+
+  const flags = forms.flatMap((f) => f.fields.map((x) => x.private?.flag)).filter(Boolean);
+  const sites = site.sites.map((s) => s.id);
+  const ids = new Set();
+
+  posts.forEach((p) => {
+    const at = `${p.app}/${p.id}`;
+    if (ids.has(at)) web.push(`id가 겹침: ${at}`);
+    ids.add(at);
+    // 주소(view?no=…)로 되찾을 수 있는 글자만. client/ui/web.js의 규칙과 같다.
+    if (!/^[a-z0-9_-]+$/.test(p.id ?? '')) web.push(`주소에 쓸 수 없는 id: ${at}`);
+    if (!sites.includes(p.app)) web.push(`없는 사이트: ${at}`);
+    if (!Number.isInteger(p.phase)) web.push(`phase 없음: ${at}`);
+    if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(p.date ?? '')) web.push(`날짜 형식: ${at} (${p.date})`);
+    if (!p.title || !p.body || !p.author || !Array.isArray(p.comments)) web.push(`빠진 항목: ${at}`);
+    (p.requires ?? [])
+      .filter((f) => !flags.includes(f))
+      .forEach((f) => web.push(`켜질 수 없는 플래그: ${at} (${f})`));
+  });
+
+  if (story.webOpens?.afterAccepted > forms.length) {
+    web.push(`webOpens.afterAccepted가 양식 수보다 많음. 인터넷이 영영 안 열린다`);
+  }
+}
+
 if (problems.length) {
   console.error('콘텐츠 확인 실패\n');
   problems.forEach((p) => console.error('  ' + p));
@@ -169,6 +204,13 @@ if (grading.length) {
   console.error('양식 정답 확인 실패\n');
   grading.forEach((p) => console.error('  ' + p));
   console.error('\n  content/cases/*/form.js의 private을 확인하십시오.');
+  process.exit(1);
+}
+
+if (web.length) {
+  console.error('인터넷 글 확인 실패\n');
+  web.forEach((p) => console.error('  ' + p));
+  console.error('\n  content/posts.js와 content/story.js의 webOpens를 확인하십시오.');
   process.exit(1);
 }
 

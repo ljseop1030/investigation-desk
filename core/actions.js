@@ -138,6 +138,25 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     lines.forEach((l) => arrive(by, l.text, l.at, { last: l.last }));
   }
 
+  // 서무가 인터넷 권한을 풀어 주며 먼저 연락한다. 한 번만.
+  // 그 사람의 답장이 오가는 중이면 기다린다. 말풍선이 섞인다.
+  function openWeb(now) {
+    if (p().webNoticed) return;
+    const accepted = Object.values(p().forms).filter((f) => f.marks?.pass).length;
+    if (!story.webDue(accepted)) return;
+
+    const { by, lines, at } = story.webNotice(now);
+    const busy = p().working[by] ||
+      scheduler.has((e) => e.cid === by && (e.kind === 'reply' || e.kind === 'push'));
+    if (busy) return;
+
+    p().webNoticed = true;
+    chat.bubbleTimes(charById.get(by).style, lines, at).forEach((b, i) => {
+      const last = i === lines.length - 1;
+      arrive(by, b.text, b.at, { lead: b.lead, last, opensWeb: last });
+    });
+  }
+
   function summonOutsider() {
     if (p().story.outsider !== 'hidden') return;
     const { who } = content.story.outsiderAppears;
@@ -159,6 +178,12 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     push(e) {
       log(e.cid).push({ me: false, text: e.text, at: e.at });
       events.emit('message', { cid: e.cid, me: false, text: e.text, at: e.at, last: e.last });
+
+      // 말이 다 도착한 순간에 열린다. 먼저 열리면 연락이 뒷북이 된다.
+      if (e.opensWeb) {
+        p().webOpen = true;
+        events.emit('web:opened', {});
+      }
     },
 
     notice(e) {
@@ -181,10 +206,11 @@ export function createActions({ content, state, scheduler, events, rules, clock,
       const entry = p().forms[e.formId];
       entry.marks = forms.grade(form, entry.values);
       entry.status = 'done';
-      events.emit('form:graded', { formId: e.formId, ...entry.marks });
 
       // 플래그는 접수된 보고서만 켠다. 반려본은 고쳐 낼 수 있어서 남는 기록이 아니다.
+      // 알리기 전에 적는다. 이 이벤트로 다시 그리는 화면이 플래그를 읽는다.
       if (entry.marks.pass) p().flags = [...new Set([...p().flags, ...entry.marks.flags])];
+      events.emit('form:graded', { formId: e.formId, ...entry.marks });
 
       const leaked = story.leaksInReport(
         e.formId, entry.values, p().delivered, entry.marks.bad
@@ -302,6 +328,7 @@ export function createActions({ content, state, scheduler, events, rules, clock,
     const now = clock.now();
     if (chatOpen()) {
       if (story.outsiderDue(p().lastActAt, now)) summonOutsider();
+      openWeb(now);
       scheduleNotice(now);
     }
     syncTyping(now);

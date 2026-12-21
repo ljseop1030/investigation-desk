@@ -19,6 +19,8 @@ export { default as story }   from '../content/story.js';
 export { default as apps }    from '../content/screen/apps.js';
 export { default as notes }   from '../content/screen/notes.js';
 export { default as systems } from '../content/screen/systems.js';
+export { default as web }     from '../content/screen/web.js';
+export { default as posts }   from '../content/posts.js';
 export * from '../content/screen/org.js';
 export * as terminal from '../content/screen/terminal.js';
 
