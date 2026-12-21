@@ -25,11 +25,11 @@ export default {
   landing: {
     // 제목 글꼴은 이 글자들만 받아온다(style.css의 text=). 제목을 바꾸면 거기도 고친다.
     title: 'Case by Case',
-    continue: '이어서',
+    continue: '이어하기',
     about: '게임 정보',
     records: '게임 기록',
     switchProfile: '프로필 변경',
-    needName: '이름을 입력하면 시작할 수 있습니다.',
+    needName: '사용자 이름을 입력해야 시작할 수 있습니다.',
     credit: '© 섭퀘스트',
     noSave: '저장된 작업 없음',
     namePlaceholder: '사용자 이름',
@@ -47,23 +47,23 @@ export default {
     pw: '비밀번호',
     failed: '아이디 또는 비밀번호가 올바르지 않습니다.',
     failedCount:
-      '아이디 또는 비밀번호가 올바르지 않습니다. ({n}/{max}회, {max}회 실패 시 계정이 잠깁니다)',
+      '아이디 또는 비밀번호가 올바르지 않습니다. ({n}/{max}회, {max}회 실패 시 계정 잠금)',
   },
 
   desktop: {
     start: '시작',
     // 랜딩의 처음부터. 확인 문구는 한 번 더 누르면 실행된다는 사실까지 문장 안에 담는다.
     // 별도 안내를 옆에 붙이면 두 줄이 되고, 타자로 찍히는 맛이 죽는다.
-    resetConfirm: '저장된 진행 상황을 모두 지웁니다. 한 번 더 누르면 실행됩니다.',
+    resetConfirm: '저장된 진행 기록을 모두 삭제합니다. 한 번 더 누르면 초기화됩니다.',
     quitTitle: '시스템 종료',
-    quitConfirm: '작업을 저장하고 시작 화면으로 나갑니다.\n계속하시겠습니까?',
+    quitConfirm: '현재 작업을 저장하고 시작 화면으로 돌아갑니다.\n종료하시겠습니까?',
     quitOk: '종료',
     // 운영체제가 원래 갖고 있는 것들. 아직 눌림만 있고 아무것도 열지 않는 것이 많다.
-    myPc: '내 PC',
+    myPc: '내 컴퓨터',
     trash: '휴지통',
-    netSwitch: '인터넷PC\n전환',
     notepad: '메모장',
-    hwpEditor: '한글 문서 편집기',
+    netSwitch: '인터넷PC\n전환',
+    hwpEditor: '한글',
     myDocs: '내 문서',
     controlPanel: '제어판',
     help: '도움말',
@@ -95,7 +95,7 @@ export default {
   },
 
   polnet: {
-    posted: '{team} · 게시',
+    posted: '게시: {team}',
   },
 
   db: {
@@ -106,16 +106,17 @@ export default {
   collector: {
     listTitle: '배정된 양식',
     backToList: '← 양식 목록',
-    requestedBy: '요청 {who}',
-    emptyConfirm: '{total}칸 중 {n}칸이 비어 있습니다.\n빈 칸은 반려 사유가 됩니다. 그대로 제출하시겠습니까?',
+    requestedBy: '요청자: {who}',
+    emptyConfirm:
+      '전체 {total}개 항목 중 {n}개 항목이 비어 있습니다.\n미기재 항목은 반려 사유에 해당합니다. 이대로 제출하시겠습니까?',
   },
 
   messenger: {
     inputPlaceholder: '메시지 입력 (Enter 전송)',
     inputLabel: '메시지 입력',
     send: '전송',
-    typing: '{name} 님이 입력 중…',
-    started: '대화 시작 / {time}',
+    typing: '{name} 입력 중…',
+    started: '대화 시작 · {time}',
     me: '나',
     // 상태 표시줄 오른쪽. 내 상태만 말한다. 상대가 접속 중인지는 단말이 알려주지 않는다.
     online: '온라인',
@@ -125,12 +126,12 @@ export default {
     title: '메모장',
     newMemo: '새 메모',
     delete: '삭제',
-    deleteConfirm: '「{title}」 메모를 지웁니다.\n지운 메모는 되살릴 수 없습니다.',
+    deleteConfirm: '「{title}」 메모를 삭제하시겠습니까?\n삭제한 메모는 복구할 수 없습니다.',
     pin: '바탕화면에 붙이기',
     unpin: '바탕화면에서 떼기',
     untitled: '제목 없음',
     placeholder: '첫 줄이 제목이 됩니다.',
-    readOnly: '계정 정보는 고칠 수 없습니다.',
+    readOnly: '계정 정보는 수정할 수 없습니다.',
     closeMemo: '바탕화면에서 떼기',
   },
 
